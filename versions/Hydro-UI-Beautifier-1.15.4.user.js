@@ -604,6 +604,33 @@ body:has(#academic-root.academic) :is(dialog#ac-search,dialog#ac-side-drawer,dia
   box-shadow:var(--hb-global-shadow)!important;backdrop-filter:blur(var(--hb-academic-blur));
   -webkit-backdrop-filter:blur(var(--hb-academic-blur));overscroll-behavior:contain
 }
+/* 学术插件的原生文章编辑器不是 md-editor；仅容器着色，分屏两栏共用一层底。 */
+#academic-root.academic .ac-composer{
+  --hb-ac-edit-radius:clamp(0px,calc(var(--hb-academic-radius,var(--hb-global-radius)) - 6px),14px)
+}
+#academic-root.academic .ac-composer :is(.ac-select,.ac-edit-title,.ac-panes){
+  box-sizing:border-box;min-width:0;max-width:100%;
+  border:var(--hb170-border-width,1px) solid var(--hb-global-border)!important;
+  border-radius:var(--hb-ac-edit-radius)!important;background:var(--hb-academic-bg,var(--hb-global-bg))!important;
+  color:var(--hb-text)!important;background-clip:padding-box!important;box-shadow:none!important
+}
+#academic-root.academic .ac-composer .ac-panes{overflow:hidden}
+#academic-root.academic .ac-composer .ac-panes>:is(.ac-edit-body,.ac-preview){
+  box-sizing:border-box;min-width:0;max-width:100%;background:transparent!important;
+  color:var(--hb-text)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+/* 不重设 display/grid/尺寸或 hidden，保留插件的编辑、分屏和预览切换。 */
+#academic-root.academic .ac-composer .ac-panes>.ac-preview:not([hidden]){border-inline-start:1px solid var(--hb-global-border)!important}
+#academic-root.academic .ac-composer :is(.ac-edit-title,.ac-edit-body)::placeholder{color:var(--hb-panel-muted)!important;opacity:1}
+#academic-root.academic .ac-composer .ac-edit-body{caret-color:var(--hb-text)!important;resize:vertical}
+#academic-root.academic .ac-composer .ac-select{color-scheme:dark}
+body.hb170-light #academic-root.academic .ac-composer .ac-select{color-scheme:light}
+#academic-root.academic .ac-composer .ac-select option{background:var(--hb-panel-bg);color:var(--hb-text)}
+#academic-root.academic .ac-composer :is(.ac-select,.ac-edit-title):focus-visible,
+#academic-root.academic .ac-composer .ac-panes:focus-within{outline:2px solid var(--hb-accent)!important;outline-offset:2px}
+#academic-root.academic .ac-composer :is(.ac-edit-bar,.ac-edit-foot){background:transparent!important;color:var(--hb-panel-muted)}
+#academic-root.academic .ac-composer :is(.ac-format,.ac-segments) button{border-radius:clamp(0px,var(--hb-ac-edit-radius),8px)!important}
 @media(max-width:760px){
   #academic-root .ac-list-layout{grid-template-columns:minmax(0,1fr)}
   #academic-root .ac-main-title{flex-basis:100%}
