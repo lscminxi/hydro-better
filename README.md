@@ -3,7 +3,7 @@
 一个 Hydro 站点的篡改猴（Tampermonkey / Violentmonkey / Userscripts）美化脚本。
 
 - 站点：`https://zsoj.gbfish.cn/`、内网镜像 `http://10.3.44.224/`（含带端口的写法，如 `http://10.3.44.224:8080/`），以及脚本头部 `@match` 里的其它 Hydro 站点
-- 当前版本：**v1.15.2**
+- 当前版本：**v1.15.3**
 - 脚本文件：`Hydro-UI-Beautifier.user.js`
 - 历史版本：`versions/Hydro-UI-Beautifier-<版本号>.user.js`
 
@@ -28,6 +28,14 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 - 或者直接打开上面的地址，脚本管理器会自动弹出安装页。
 
 首次本地安装的话，打开 `Hydro-UI-Beautifier.user.js` 把内容复制进「新建脚本」也可以，但那样脚本管理器不认识更新源，只能依赖脚本内置的更新检测（见下）。
+
+## v1.15.3 更新内容
+
+- 固定代码行恢复透明；按实际 Sticky Scroll 高度裁切下方滚动层与行号层，避免两份文字叠在一起，不改变模型、滚动坐标或输入控件。
+- minimap 不再依赖外部 SVG 滤镜。读取原画布到独立透明副本，按主题底色反解像素 alpha；保留原生 canvas、装饰层、滑块及导航事件，副本不接收鼠标事件。读取失败时恢复原生缩略图。仅 IDE 可见时每 300ms 更新，限制最多 200 万像素；退出 IDE / 节点卸载后移除副本。
+- 题解/讨论 Markdown 编辑区采用单层玻璃底，内部编辑栏、预览栏与编辑器底色透明，消除左右叠色。
+
+实际浏览器画布效果及站点自定义编辑器样式仍需内网验证；未提供编辑题解区 DOM，当前按现有 md-editor / markdown-editor 结构适配。
 
 ## v1.15.2 更新内容
 

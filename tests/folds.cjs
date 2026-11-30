@@ -35,13 +35,9 @@ const sticky=d.querySelector('.sticky-widget'); sticky.style.right='50%';
 assert.equal(w.getComputedStyle(sticky).left,'0px');
 assert.equal(w.getComputedStyle(sticky).right,'auto');
 assert.equal(w.getComputedStyle(sticky).backdropFilter,'none');
-assert.equal(w.getComputedStyle(sticky).getPropertyValue('--hb170-sticky-bg').trim(),'#1d202d');
+assert.equal(w.getComputedStyle(sticky).backgroundColor,'rgba(0, 0, 0, 0)');
 const canvas=d.querySelector('canvas');
-assert(w.getComputedStyle(canvas).filter.includes('0.2126 0.7152 0.0722 0 0'));
-d.querySelector('.monaco-editor').className='monaco-editor vs';
-assert(w.getComputedStyle(canvas).filter.includes('-0.2126 -0.7152 -0.0722 0 1'));
-d.body.classList.add('hb170-light');
-assert.equal(w.getComputedStyle(sticky).getPropertyValue('--hb170-sticky-bg').trim(),'#f6f7fb');
+assert.equal(w.getComputedStyle(canvas).filter,'none');
 console.log('PASS: fold types/nesting/open/math/code exclusion/unmatched/dynamic/idempotence; Copy radius; sticky/minimap styles');
 } finally {w.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

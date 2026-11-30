@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.2
+// @version      1.15.3
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.2';
+    const VERSION = '1.15.3';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -789,23 +789,34 @@ body.hb170-scratchpad-active .scratchpad-container .scratchpad__data-input>pre[c
   border:0!important;box-shadow:none!important;border-radius:0!important;
   white-space:pre-wrap!important;overflow-wrap:anywhere;line-height:1.5
 }
-/* Canvas 底色已绘入像素；混合模式在 contain/transform 层内会失效。
-   仅对缩略图应用亮度转 alpha 滤镜，不修改 canvas/context，不拦截编辑器绘制与点击。 */
-body.hb170-scratchpad-active .monaco-editor .minimap>canvas{mix-blend-mode:normal!important}
-body.hb170-scratchpad-active .monaco-editor:is(.vs,.hc-light) .minimap>canvas:not(.minimap-decorations-layer){filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='clear' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -0.2126 -0.7152 -0.0722 0 1'/%3E%3C/filter%3E%3C/svg%3E%23clear")!important}
-body.hb170-scratchpad-active .monaco-editor:is(.vs-dark,.hc-black) .minimap>canvas:not(.minimap-decorations-layer){filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='clear' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0.2126 0.7152 0.0722 0 0'/%3E%3C/filter%3E%3C/svg%3E%23clear")!important}
+/* 不再用 data-URL SVG 滤镜：部分 Chromium 无法解析外部滤镜引用。 */
+body.hb170-scratchpad-active .monaco-editor .minimap>canvas{mix-blend-mode:normal!important;filter:none!important}
+body.hb170-scratchpad-active .monaco-editor .minimap>canvas.hb170-minimap-source{opacity:0!important}
+body.hb170-scratchpad-active .monaco-editor .minimap>canvas.hb170-minimap-clear{pointer-events:none!important;background:transparent!important;z-index:0}
 body.hb170-scratchpad-active .monaco-editor .minimap :is(.minimap-shadow-visible,.minimap-shadow-hidden){box-shadow:none!important;background:transparent!important}
+/* 只裁切滚动层的顶部，不动滚动偏移、行高、模型或输入层。固定行仍透出壁纸。 */
+body.hb170-scratchpad-active .monaco-editor .overflow-guard>.margin,
+body.hb170-scratchpad-active .monaco-editor .overflow-guard>.editor-scrollable{
+  clip-path:inset(var(--hb170-sticky-cut,0px) var(--hb170-minimap-cut,0px) 0 0)
+}
+body.hb170-scratchpad-active .monaco-editor .overflow-guard>.margin{
+  clip-path:inset(calc(var(--hb170-sticky-cut,0px) - var(--hb170-margin-top,0px)) 0 0 0)
+}
 body.hb170-scratchpad-active .monaco-editor .sticky-widget{
-  --vscode-editorStickyScroll-background:var(--hb170-sticky-bg);
+  --vscode-editorStickyScroll-background:transparent;
   --vscode-editorStickyScrollHover-background:var(--hb-panel-fill);
-  --hb170-sticky-bg:#1d202d;
-  background:var(--hb170-sticky-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   left:0!important;right:auto!important;margin-left:0!important;transform:none!important;
   z-index:20!important;isolation:isolate;overflow:hidden;
   border-bottom:1px solid var(--hb-panel-line)!important
 }
-body.hb170-scratchpad-active.hb170-light .monaco-editor .sticky-widget{--hb170-sticky-bg:#f6f7fb}
 body.hb170-scratchpad-active .monaco-editor .sticky-widget :is(.sticky-widget-line-numbers,.sticky-widget-lines-scrollable,.sticky-widget-lines,.sticky-line-content,.sticky-line-number){background:transparent!important}
+/* 题解/讨论 Markdown 编辑器仅外壳绘制一层玻璃，左右两栏及预览不重复着色。 */
+body:not(.hb170-scratchpad-active) .main :is(.md-editor,.markdown-editor){background:var(--hb-global-bg)!important}
+body:not(.hb170-scratchpad-active) .main :is(.md-editor,.markdown-editor) :is(.md-editor-wrapper,.md-editor-content,.md-editor-inner,.md-editor-input-wrapper,.md-editor-preview-wrapper,.md-editor-preview,.cm-editor,.cm-scroller,.cm-gutters,.CodeMirror,.CodeMirror-scroll,.CodeMirror-gutters,.monaco-editor,.monaco-editor-background,.margin,.overflow-guard,.editor-scrollable){
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+body:not(.hb170-scratchpad-active) .main :is(.md-editor,.markdown-editor) :is(.cm-editor,.CodeMirror,.monaco-editor,.md-editor-preview-wrapper){border:0!important;border-radius:0!important}
 /* 去掉工具条两层外壳的黑底/边框；只由真正可点击的按钮绘制一层外观。 */
 body .main .code-toolbar>.toolbar,
 body .main .code-toolbar>.toolbar>.toolbar-item{
@@ -1141,6 +1152,75 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         }
         if (body.classList.contains('hb170-scratchpad-active') !== active) body.classList.toggle('hb170-scratchpad-active', active);
     }
+    // 透明 minimap 副本：不改 Monaco 的 context，不重绘或清空源 canvas。
+    // 将与实际主题底色混合的像素反解为 RGBA，保留彩色代码；装饰层/滑块仍由 Monaco 管理。
+    const minimapCopies = new Map();
+    function clearMinimapPixel(data, offset, background) {
+        const a = data[offset+3] / 255;
+        if (!a) return;
+        let coverage = 0;
+        for (let c=0;c<3;c++) {
+            const delta = data[offset+c] - background[c];
+            coverage = Math.max(coverage, delta < 0 ? -delta/Math.max(1,background[c]) : delta/Math.max(1,255-background[c]));
+        }
+        if (coverage < .025) { data[offset+3]=0; return; }
+        for (let c=0;c<3;c++) data[offset+c]=Math.max(0,Math.min(255,background[c]+(data[offset+c]-background[c])/coverage));
+        data[offset+3]=Math.round(a*coverage*255);
+    }
+    function syncEditorLayers() {
+        const active = document.body?.classList.contains('hb170-scratchpad-active');
+        for (const [source,copy] of minimapCopies) if (!active || !source.isConnected) {
+            source.classList.remove('hb170-minimap-source');copy.remove();minimapCopies.delete(source);
+        }
+        if (!active || document.hidden) return;
+        for (const editor of $$('.scratchpad-container .monaco-editor')) {
+            const sticky = $('.sticky-widget',editor), margin = $('.overflow-guard>.margin',editor);
+            const height = sticky && getComputedStyle(sticky).display !== 'none' ? Math.max(0,parseFloat(sticky.style.height)||sticky.offsetHeight||0) : 0;
+            for (const [key,value] of Object.entries({'--hb170-sticky-cut':height+'px','--hb170-margin-top':(parseFloat(margin?.style.top)||0)+'px'})) {
+                if (editor.style.getPropertyValue(key)!==value) editor.style.setProperty(key,value);
+            }
+            const map = $('.minimap',editor);
+            const mapCut = map && getComputedStyle(map).display !== 'none' ? Math.max(0,(parseFloat(editor.style.width)||editor.clientWidth)-(parseFloat(map.style.left)||0)) : 0;
+            if(editor.style.getPropertyValue('--hb170-minimap-cut')!==mapCut+'px') editor.style.setProperty('--hb170-minimap-cut',mapCut+'px');
+            const source = map && [...map.children].find(el=>el.tagName==='CANVAS' && !el.classList.contains('minimap-decorations-layer') && !el.classList.contains('hb170-minimap-clear'));
+            if (!source || !source.width || !source.height || source.width*source.height>2000000) continue;
+            let copy = minimapCopies.get(source);
+            try {
+                if (!copy) { copy=document.createElement('canvas');copy.className='hb170-minimap-clear';copy.setAttribute('aria-hidden','true'); }
+                if (copy.width!==source.width) copy.width=source.width;
+                if (copy.height!==source.height) copy.height=source.height;
+                // 源仅读取，不调用 getContext，避免改变 Monaco 的上下文选项。
+                const ctx = copy.getContext('2d',{willReadFrequently:true});
+                if (!ctx) continue;
+                ctx.clearRect(0,0,copy.width,copy.height);ctx.drawImage(source,0,0);
+                const pixels=ctx.getImageData(0,0,copy.width,copy.height);
+                const color=getComputedStyle(editor).getPropertyValue('--vscode-editor-background').trim();
+                let bg;
+                if (/^#[0-9a-f]{6}$/i.test(color)) bg=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+                else if (/^rgb\(/.test(color)) bg=color.match(/[\d.]+/g).slice(0,3).map(Number);
+                else bg=editor.matches('.vs,.hc-light')?[255,255,254]:[30,30,30];
+                for(let i=0;i<pixels.data.length;i+=4) clearMinimapPixel(pixels.data,i,bg);
+                ctx.putImageData(pixels,0,0);
+                copy.style.cssText=source.style.cssText;
+                if (!copy.isConnected) { source.after(copy);minimapCopies.set(source,copy); }
+                source.classList.add('hb170-minimap-source');
+            } catch(error) {
+                // 不支持读取或 canvas 被污染时保留原生缩略图，绝不留下空白导航。
+                source.classList.remove('hb170-minimap-source');copy?.remove();minimapCopies.delete(source);
+            }
+        }
+    }
+    // 属性变化时同帧更新裁切，缩略图副本最多每 300ms 刷新，后台/退出 IDE 时停止绘制。
+    let layerFrame = 0;
+    function scheduleEditorLayers() {
+        if (layerFrame) return;
+        layerFrame=requestAnimationFrame(()=>{layerFrame=0;syncEditorLayers();});
+    }
+    new MutationObserver(records=>{
+        if(records.some(r=>r.target.matches?.('.sticky-widget,.overflow-guard>.margin') ||
+            [...r.addedNodes].some(n=>n.nodeType===1 && (n.matches('.monaco-editor,.sticky-widget,.minimap') || n.querySelector('.monaco-editor'))))) scheduleEditorLayers();
+    }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']});
+    setInterval(syncEditorLayers,300);
     let expectedRootVars = {}, expectedBodyClasses = {};
     function applyAll(rescan = true, persist = true) {
         const root = document.documentElement, body = document.body, darkRGB = settings.dark ? '29,32,45' : '255,255,255';
