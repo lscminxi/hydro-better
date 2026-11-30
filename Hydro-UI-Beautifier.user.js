@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.14.5
+// @version      1.15.0
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.14.5';
+    const VERSION = '1.15.0';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -789,9 +789,33 @@ body.hb170-scratchpad-active .scratchpad-container .scratchpad__data-input>pre[c
   border:0!important;box-shadow:none!important;border-radius:0!important;
   white-space:pre-wrap!important;overflow-wrap:anywhere;line-height:1.5
 }
-/* minimap 是绘制了底色的 canvas，单改 CSS background 无法去除其中的黑色像素。 */
-body.hb170-scratchpad-active:not(.hb170-light) .monaco-editor .minimap>canvas{mix-blend-mode:screen}
-body.hb170-scratchpad-active.hb170-light .monaco-editor .minimap>canvas{mix-blend-mode:multiply}
+/* minimap 的底色由编辑器主题绘入 canvas，必须按 Monaco 主题而非卡片深浅色处理。 */
+body.hb170-scratchpad-active .monaco-editor:is(.vs,.hc-light) .minimap>canvas{mix-blend-mode:multiply}
+body.hb170-scratchpad-active .monaco-editor:is(.vs-dark,.hc-black) .minimap>canvas{mix-blend-mode:screen}
+body.hb170-scratchpad-active .monaco-editor .sticky-widget{
+  --vscode-editorStickyScroll-background:transparent;--vscode-editorStickyScrollHover-background:var(--hb-panel-fill);
+  background:var(--hb-global-bg)!important;backdrop-filter:blur(var(--hb-global-blur));
+  border-bottom:1px solid var(--hb-panel-line)!important
+}
+body.hb170-scratchpad-active .monaco-editor .sticky-widget :is(.sticky-widget-line-numbers,.sticky-widget-lines-scrollable,.sticky-widget-lines,.sticky-line-content,.sticky-line-number){background:transparent!important}
+/* Prism 的 Copy/填充按钮并不是 .button；不替换节点，保留原复制事件。 */
+.main .code-toolbar>.toolbar>.toolbar-item>:is(a,button,span){
+  display:inline-block;box-sizing:border-box;padding:.2rem .55rem!important;
+  border-radius:clamp(0px,calc(var(--hb-global-radius) * .5),10px)!important;
+  background:var(--hb-panel-bg)!important;color:var(--hb-text)!important;
+  border:1px solid var(--hb-panel-line)!important;box-shadow:none!important;line-height:1.35
+}
+.main .code-toolbar>.toolbar>.toolbar-item>:is(a,button):focus-visible{outline:2px solid var(--hb-accent);outline-offset:2px}
+/* 浏览器原生 details/summary：键盘可操作，折叠状态不受重扫影响。 */
+.hb170-fold{--hb-fold-accent:#69b7ff;margin:1rem 0;border:1px solid var(--hb-panel-line);border-inline-start:3px solid var(--hb-fold-accent);border-radius:var(--hb-global-radius);background:var(--hb-global-bg);color:var(--hb-text);overflow:hidden}
+.hb170-fold[data-kind=success]{--hb-fold-accent:#51c98d}
+.hb170-fold[data-kind=warning]{--hb-fold-accent:#e6af40}
+.hb170-fold[data-kind=error]{--hb-fold-accent:#f17d86}
+.hb170-fold>summary{cursor:pointer;padding:.65rem .9rem;font-weight:650;background:color-mix(in srgb,var(--hb-fold-accent) 12%,transparent)}
+.hb170-fold>summary:focus-visible{outline:2px solid var(--hb-fold-accent);outline-offset:-3px}
+.hb170-fold>.hb170-fold-body{padding:.75rem 1rem;min-width:0}
+.hb170-fold>.hb170-fold-body>:first-child{margin-top:0}
+.hb170-fold>.hb170-fold-body>:last-child{margin-bottom:0}
 /* 将 Hydro 原有选中线和学术页面选中线统一成强调色。 */
 #menu.nav{--hn-active:var(--hb-accent)!important}
 #menu.nav .nav__item.nav--active{border-color:var(--hb-accent)!important}
@@ -960,6 +984,70 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         }
         $$('.contest-sidebar__bg').forEach(el => el.classList.add('hb170-media-surface'));
     }
+    // 在站点已渲染/净化的正文 DOM 上折叠，不执行原始 HTML，不重渲染整篇 Markdown。
+    function renderFolds() {
+        const excluded = 'pre,code,.monaco-editor,.cm-editor,.CodeMirror,[contenteditable],#hb170-panel';
+        const openRE = /^\s*(:{3,})(info|success|warning|error)(?:\[([\s\S]*)\])?\s*(\{open\})?\s*$/;
+        const closeRE = /^\s*(:{3,})\s*$/;
+        // 用文本偏移创建 Range，保留标题内已渲染的公式/强调，不用 innerHTML 拼接。
+        function textRange(el, start, end) {
+            const range = document.createRange(), walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            let offset = 0, node, begun = false;
+            while ((node = walker.nextNode())) {
+                const next = offset + node.length;
+                if (!begun && start <= next) { range.setStart(node, Math.max(0, start-offset)); begun = true; }
+                if (begun && end <= next) { range.setEnd(node, Math.max(0, end-offset)); return range; }
+                offset = next;
+            }
+            range.selectNodeContents(el); return range;
+        }
+        for (const region of $$('.main .typo,.main .md-editor-preview,#academic-root .typo')) {
+            if (region.closest(excluded)) continue;
+            // Hydro 可能把开头、正文和结束标记渲染在同一个 p 中。
+            for (const p of $$('p', region)) {
+                if (p.closest(excluded) || !/(?:^|\n)\s*:{3,}(?:info|success|warning|error|\s*$)/m.test(p.textContent)) continue;
+                // br 变成文本换行，仅影响包含折叠语法的段落。
+                for (const br of $$('br',p)) br.replaceWith(document.createTextNode('\n'));
+                const text = p.textContent;
+                if (!text.includes('\n')) continue;
+                const fragment = document.createDocumentFragment(); let offset = 0;
+                for (const line of text.split('\n')) {
+                    const part = p.cloneNode(false);
+                    part.removeAttribute('id');
+                    part.append(textRange(p, offset, offset+line.length).cloneContents());
+                    if (line.trim()) fragment.append(part);
+                    offset += line.length+1;
+                }
+                p.replaceWith(fragment);
+            }
+            const parents = new Set($$('p',region).filter(p=>!p.closest(excluded)).map(p=>p.parentElement));
+            for (const parent of parents) {
+                const stack = [], pairs = [];
+                for (const el of [...parent.children]) {
+                    if (el.tagName !== 'P' || el.closest(excluded) ||
+                        (el.firstElementChild?.tagName === 'CODE' && el.textContent === el.firstElementChild.textContent)) continue;
+                    const text = el.textContent, opening = text.match(openRE), closing = text.match(closeRE);
+                    if (opening) stack.push({el, opening});
+                    else if (closing && stack.length && stack[stack.length-1].opening[1].length === closing[1].length) {
+                        pairs.push({...stack.pop(), end:el});
+                    }
+                }
+                // 配对按内层到外层完成；缺少结束标记的文本保留原样。
+                for (const {el,opening,end} of pairs) {
+                    const details = document.createElement('details'), summary = document.createElement('summary');
+                    details.className = 'hb170-fold'; details.dataset.kind = opening[2]; details.open = !!opening[4];
+                    const title = opening[3];
+                    if (title) {
+                        const start = el.textContent.indexOf('[')+1;
+                        summary.append(textRange(el,start,start+title.length).cloneContents());
+                    } else summary.textContent = {info:'提示',success:'成功',warning:'警告',error:'错误'}[opening[2]];
+                    const content = document.createElement('div'); content.className = 'hb170-fold-body';
+                    while (el.nextSibling && el.nextSibling !== end) content.append(el.nextSibling);
+                    details.append(summary,content); el.replaceWith(details); end.remove();
+                }
+            }
+        }
+    }
     // 给正文代码块打标记；只加 class，不碰内部 span，因此站点自带的语法高亮会完整保留。
     const CODE_EXCLUDED = '.monaco-editor,.cm-editor,.CodeMirror,.scratchpad-container,#hb170-panel,[contenteditable="true"]';
     function markCodeBlocks() {
@@ -1066,6 +1154,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         for (const [cls,val] of Object.entries(expectedBodyClasses)) body.classList.toggle('hb170-'+cls,!!val);
         root.classList.toggle('hb170-font-scale', Number(settings.fontScale)!==100);
         applyBackground();
+        renderFolds();
         // 更新跟随状态，不必每次滑动都重新搜索 DOM。
         if (rescan) scanCards(); else for (const [el,g] of recognized) if (el.isConnected) setCardStyle(el,g);
         if (rescan && settings.mediaFrames) scanMediaFrames();
@@ -1483,7 +1572,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     window.addEventListener('resize',()=>{refreshBaseFontSize();applyStickyFooter();refreshProblemNavigation();});
     // 合并相关变动，避免每次文本、编辑器或消息更新都触发全页扫描。
     const ownUI = '#hb170-panel,#hb170-trigger,#hb170-background,#hb170-toast,.hb170-media-frame';
-    const scanSelector = '.main,#panel,.section,.card,.ui.segment,.panel,.ac-card,#academic-root,.academic-root,.section__table-container,.section__table,table.data-table,.record-scroll,.row,.footer,footer,#footer,.page-footer,.footer-container,.nav__item,.ac-board-link,.contest-problems,pre,img,picture,video,iframe,object,embed,.md-editor,.md-editor-preview';
+    const scanSelector = '.main,#panel,.section,.card,.ui.segment,.panel,.ac-card,#academic-root,.academic-root,.section__table-container,.section__table,table.data-table,.record-scroll,.row,.footer,footer,#footer,.page-footer,.footer-container,.nav__item,.ac-board-link,.contest-problems,pre,img,picture,video,iframe,object,embed,.md-editor,.md-editor-preview,.typo,p';
     let queuedScan = 0;
     function relevantNode(node) {
         if (node.nodeType !== 1 || node.matches(ownUI) || node.closest(ownUI)) return false;
