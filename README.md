@@ -3,7 +3,7 @@
 一个 Hydro 站点的篡改猴（Tampermonkey / Violentmonkey / Userscripts）美化脚本。
 
 - 站点：`https://zsoj.gbfish.cn/`、内网镜像 `http://10.3.44.224/`（含带端口的写法，如 `http://10.3.44.224:8080/`），以及脚本头部 `@match` 里的其它 Hydro 站点
-- 当前版本：**v1.15.0**
+- 当前版本：**v1.15.1**
 - 脚本文件：`Hydro-UI-Beautifier.user.js`
 - 历史版本：`versions/Hydro-UI-Beautifier-<版本号>.user.js`
 
@@ -28,6 +28,14 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 - 或者直接打开上面的地址，脚本管理器会自动弹出安装页。
 
 首次本地安装的话，打开 `Hydro-UI-Beautifier.user.js` 把内容复制进「新建脚本」也可以，但那样脚本管理器不认识更新源，只能依赖脚本内置的更新检测（见下）。
+
+## v1.15.1 更新内容
+
+- 更新后首次访问自动从仓库 `release-notes.json` 读取**已安装版本**的更新简介并展示，首次安装同样展示。
+- 关闭后记录已读版本；优先使用脚本管理器存储（跨匹配站点），没有 GM 存储时降级为当前站点 localStorage。刷新或局部跳转不重复提示，读取失败不记已读，下次访问重试。
+- 支持 raw → GitHub API 备用来源；简介作为纯文本展示，不执行仓库 HTML。
+
+后续发版时，除版本号和归档外，须在 `release-notes.json` 的 `releases` 中添加以版本号为键的 `{ "title": "简介标题", "items": ["更新条目"] }`。请与新脚本同一 PR 发布，并保留旧版本条目，避免更新延迟的用户取不到对应说明。这里的说明无需发布 GitHub Release。
 
 ## v1.15.0 更新内容
 
