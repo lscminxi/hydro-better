@@ -3,7 +3,7 @@
 一个 Hydro 站点的篡改猴（Tampermonkey / Violentmonkey / Userscripts）美化脚本。
 
 - 站点：`https://zsoj.gbfish.cn/`、内网镜像 `http://10.3.44.224/`（含带端口的写法，如 `http://10.3.44.224:8080/`），以及脚本头部 `@match` 里的其它 Hydro 站点
-- 当前版本：**v1.14.5**
+- 当前版本：**v1.15.0**
 - 脚本文件：`Hydro-UI-Beautifier.user.js`
 - 历史版本：`versions/Hydro-UI-Beautifier-<版本号>.user.js`
 
@@ -28,6 +28,53 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 - 或者直接打开上面的地址，脚本管理器会自动弹出安装页。
 
 首次本地安装的话，打开 `Hydro-UI-Beautifier.user.js` 把内容复制进「新建脚本」也可以，但那样脚本管理器不认识更新源，只能依赖脚本内置的更新检测（见下）。
+
+## v1.15.0 更新内容
+
+- 题面 Prism 工具条里的 Copy / 填充按钮补齐圆角、底色、文字色和键盘焦点，不替换按钮节点或原有复制事件；普通模式与 IDE 均生效。
+- Monaco 顶部 Sticky Scroll 固定代码行及内部行号区域跟随玻璃底色，保留语法高亮。
+- minimap canvas 改为按 **编辑器主题** 选择混合模式（浅色 `vs` / `hc-light` 使用 multiply，深色使用 screen），修复深色卡片搭配浅色编辑器时的白条；保留缩略图点击与拖动。
+- 文章正文和 Markdown 预览支持洛谷风格折叠框：`info` / `success` / `warning` / `error`，可选标题、`{open}` 默认展开、不同冒号层级的嵌套。使用浏览器原生 details/summary，支持键盘展开；重复扫描不重置展开状态。
+
+### 折叠框写法
+
+标记需独占一行。建议在标记前后留空行，兼容站点 Markdown 的分段规则。
+
+```markdown
+::::info[提示标题]{open}
+
+这里支持原有 Markdown 内容、公式、代码块。
+
+:::success[嵌套的折叠框]
+
+嵌套内容，默认折叠。
+
+:::
+
+::::
+
+:::warning
+
+没有填写标题时使用默认标题「警告」。
+
+:::
+
+:::error[错误]
+
+错误说明。
+
+:::
+```
+
+功能只对本站已渲染、已净化的正文 DOM 做本地展示转换，不修改服务器内容，不重新解析/执行 HTML；保留标题与正文中站点已渲染的公式。代码块/编辑器内的示例不会转换，未配对标记保留原样。站点若已自行渲染折叠框，则不会重复包装。
+
+回归测试新增：
+
+```sh
+NODE_PATH=/tmp/hb-tests/node_modules node tests/folds.cjs
+```
+
+测试覆盖四种类型、嵌套、默认展开、公式节点保留、代码排除、未闭合标记、动态文章内容、重扫状态保留及 Copy / Sticky Scroll / minimap 的 DOM 样式。实际 canvas 混合及内网视觉效果仍需浏览器验证。
 
 ## v1.14.5 更新内容
 
