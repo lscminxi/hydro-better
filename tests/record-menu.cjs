@@ -10,6 +10,8 @@ for(const el of d.querySelectorAll('.autocomplete-container,.autocomplete-wrappe
 assert.equal(w.getComputedStyle(d.querySelector('.autocomplete-dummy')).display,'none');assert.equal(d.querySelector('[name=uidOrName]').value,'42');assert(d.querySelector('.autocomplete-list li'));
 const portal=d.querySelector('.drop'), menu=d.querySelector('#menu-nav-user');assert.equal(portal.style.position,'fixed');assert.equal(portal.style.zIndex,'1002');assert(portal.style.transform.includes('translateX(-89px)'));
 assert.equal(w.getComputedStyle(menu).backgroundColor,'rgba(0, 0, 0, 0)');assert.notEqual(w.getComputedStyle(d.querySelector('.drop-content')).backgroundColor,'rgb(17, 17, 17)');
+const surface=w.getComputedStyle(d.querySelector('.drop-content'));assert.equal(surface.getPropertyValue('backdrop-filter'),'blur(2.66667px)');
+d.documentElement.style.setProperty('--hb-global-blur','20px');assert.equal(w.getComputedStyle(d.querySelector('.drop-content')).getPropertyValue('backdrop-filter'),'blur(2.66667px)');
 let clicks=0;menu.querySelector('a').addEventListener('click',e=>{e.preventDefault();clicks++});menu.querySelector('a').click();assert.equal(clicks,1);
 d.body.classList.add('hb170-light');assert.equal(w.getComputedStyle(d.querySelector('select')).colorScheme,'light');
 console.log('PASS: record input/select glass/radius, hidden dummy/value/list preserved, portal positioning and link events, single surface, light select');

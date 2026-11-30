@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.6
+// @version      1.15.7
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.6';
+    const VERSION = '1.15.7';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -765,7 +765,8 @@ body .drop.nav__dropdown>.drop-content:has(>#menu-nav-user){
   background:var(--hb-global-bg)!important;color:var(--hb-text)!important;
   border:var(--hb170-border-width,1px) solid var(--hb-global-border)!important;
   border-radius:var(--hb-global-radius)!important;box-shadow:var(--hb-global-shadow)!important;
-  backdrop-filter:blur(var(--hb-global-blur));-webkit-backdrop-filter:blur(var(--hb-global-blur));
+  /* 个人菜单固定 2pt（约 2.67 CSS px），不跟随全局模糊。 */
+  backdrop-filter:blur(2pt)!important;-webkit-backdrop-filter:blur(2pt)!important;
   overflow:hidden
 }
 body .drop.nav__dropdown>.drop-content:has(>#menu-nav-user)::before,
