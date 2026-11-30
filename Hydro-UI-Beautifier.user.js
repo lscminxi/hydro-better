@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.1
+// @version      1.15.2
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.1';
+    const VERSION = '1.15.2';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -789,15 +789,31 @@ body.hb170-scratchpad-active .scratchpad-container .scratchpad__data-input>pre[c
   border:0!important;box-shadow:none!important;border-radius:0!important;
   white-space:pre-wrap!important;overflow-wrap:anywhere;line-height:1.5
 }
-/* minimap 的底色由编辑器主题绘入 canvas，必须按 Monaco 主题而非卡片深浅色处理。 */
-body.hb170-scratchpad-active .monaco-editor:is(.vs,.hc-light) .minimap>canvas{mix-blend-mode:multiply}
-body.hb170-scratchpad-active .monaco-editor:is(.vs-dark,.hc-black) .minimap>canvas{mix-blend-mode:screen}
+/* Canvas 底色已绘入像素；混合模式在 contain/transform 层内会失效。
+   仅对缩略图应用亮度转 alpha 滤镜，不修改 canvas/context，不拦截编辑器绘制与点击。 */
+body.hb170-scratchpad-active .monaco-editor .minimap>canvas{mix-blend-mode:normal!important}
+body.hb170-scratchpad-active .monaco-editor:is(.vs,.hc-light) .minimap>canvas:not(.minimap-decorations-layer){filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='clear' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -0.2126 -0.7152 -0.0722 0 1'/%3E%3C/filter%3E%3C/svg%3E%23clear")!important}
+body.hb170-scratchpad-active .monaco-editor:is(.vs-dark,.hc-black) .minimap>canvas:not(.minimap-decorations-layer){filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='clear' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0.2126 0.7152 0.0722 0 0'/%3E%3C/filter%3E%3C/svg%3E%23clear")!important}
+body.hb170-scratchpad-active .monaco-editor .minimap :is(.minimap-shadow-visible,.minimap-shadow-hidden){box-shadow:none!important;background:transparent!important}
 body.hb170-scratchpad-active .monaco-editor .sticky-widget{
-  --vscode-editorStickyScroll-background:transparent;--vscode-editorStickyScrollHover-background:var(--hb-panel-fill);
-  background:var(--hb-global-bg)!important;backdrop-filter:blur(var(--hb-global-blur));
+  --vscode-editorStickyScroll-background:var(--hb170-sticky-bg);
+  --vscode-editorStickyScrollHover-background:var(--hb-panel-fill);
+  --hb170-sticky-bg:#1d202d;
+  background:var(--hb170-sticky-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  left:0!important;right:auto!important;margin-left:0!important;transform:none!important;
+  z-index:20!important;isolation:isolate;overflow:hidden;
   border-bottom:1px solid var(--hb-panel-line)!important
 }
+body.hb170-scratchpad-active.hb170-light .monaco-editor .sticky-widget{--hb170-sticky-bg:#f6f7fb}
 body.hb170-scratchpad-active .monaco-editor .sticky-widget :is(.sticky-widget-line-numbers,.sticky-widget-lines-scrollable,.sticky-widget-lines,.sticky-line-content,.sticky-line-number){background:transparent!important}
+/* 去掉工具条两层外壳的黑底/边框；只由真正可点击的按钮绘制一层外观。 */
+body .main .code-toolbar>.toolbar,
+body .main .code-toolbar>.toolbar>.toolbar-item{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+body .main .code-toolbar>.toolbar::before,body .main .code-toolbar>.toolbar::after,
+body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar>.toolbar>.toolbar-item::after{content:none!important}
 /* Prism 的 Copy/填充按钮并不是 .button；不替换节点，保留原复制事件。 */
 .main .code-toolbar>.toolbar>.toolbar-item>:is(a,button,span){
   display:inline-block;box-sizing:border-box;padding:.2rem .55rem!important;
