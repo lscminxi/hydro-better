@@ -15,7 +15,7 @@ async function run(fail=false){
  w.eval(script);await new Promise(r=>setTimeout(r,850));return dom;
 }
 (async()=>{
- let dom=await run();let dialog=dom.window.document.querySelector('#hb170-release-notes');assert(dialog);assert(dialog.textContent.includes('透明编辑器'));assert(dialog.textContent.includes('v1.15.3'));assert.equal(state.size,0);dialog.querySelector('button').click();assert.equal(state.size,1);assert(!dialog.isConnected);dom.window.close();
+ let dom=await run();let dialog=dom.window.document.querySelector('#hb170-release-notes');assert(dialog);assert(dialog.textContent.includes('IDE 渲染'));assert(dialog.textContent.includes('v1.15.4'));assert.equal(state.size,0);dialog.querySelector('button').click();assert.equal(state.size,1);assert(!dialog.isConnected);dom.window.close();
  dom=await run();assert(!dom.window.document.querySelector('#hb170-release-notes'));dom.window.close();
  state.clear();dom=await run(true);assert(!dom.window.document.querySelector('#hb170-release-notes'));assert.equal(state.size,0);dom.window.close();
  console.log('PASS: API fallback/UTF-8, exact version, acknowledge, no repeat, failure retry eligibility');
