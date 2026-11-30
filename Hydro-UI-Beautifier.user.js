@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.3
+// @version      1.15.4
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.3';
+    const VERSION = '1.15.4';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -604,6 +604,33 @@ body:has(#academic-root.academic) :is(dialog#ac-search,dialog#ac-side-drawer,dia
   box-shadow:var(--hb-global-shadow)!important;backdrop-filter:blur(var(--hb-academic-blur));
   -webkit-backdrop-filter:blur(var(--hb-academic-blur));overscroll-behavior:contain
 }
+/* 学术插件的原生文章编辑器不是 md-editor；仅容器着色，分屏两栏共用一层底。 */
+#academic-root.academic .ac-composer{
+  --hb-ac-edit-radius:clamp(0px,calc(var(--hb-academic-radius,var(--hb-global-radius)) - 6px),14px)
+}
+#academic-root.academic .ac-composer :is(.ac-select,.ac-edit-title,.ac-panes){
+  box-sizing:border-box;min-width:0;max-width:100%;
+  border:var(--hb170-border-width,1px) solid var(--hb-global-border)!important;
+  border-radius:var(--hb-ac-edit-radius)!important;background:var(--hb-academic-bg,var(--hb-global-bg))!important;
+  color:var(--hb-text)!important;background-clip:padding-box!important;box-shadow:none!important
+}
+#academic-root.academic .ac-composer .ac-panes{overflow:hidden}
+#academic-root.academic .ac-composer .ac-panes>:is(.ac-edit-body,.ac-preview){
+  box-sizing:border-box;min-width:0;max-width:100%;background:transparent!important;
+  color:var(--hb-text)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+/* 不重设 display/grid/尺寸或 hidden，保留插件的编辑、分屏和预览切换。 */
+#academic-root.academic .ac-composer .ac-panes>.ac-preview:not([hidden]){border-inline-start:1px solid var(--hb-global-border)!important}
+#academic-root.academic .ac-composer :is(.ac-edit-title,.ac-edit-body)::placeholder{color:var(--hb-panel-muted)!important;opacity:1}
+#academic-root.academic .ac-composer .ac-edit-body{caret-color:var(--hb-text)!important;resize:vertical}
+#academic-root.academic .ac-composer .ac-select{color-scheme:dark}
+body.hb170-light #academic-root.academic .ac-composer .ac-select{color-scheme:light}
+#academic-root.academic .ac-composer .ac-select option{background:var(--hb-panel-bg);color:var(--hb-text)}
+#academic-root.academic .ac-composer :is(.ac-select,.ac-edit-title):focus-visible,
+#academic-root.academic .ac-composer .ac-panes:focus-within{outline:2px solid var(--hb-accent)!important;outline-offset:2px}
+#academic-root.academic .ac-composer :is(.ac-edit-bar,.ac-edit-foot){background:transparent!important;color:var(--hb-panel-muted)}
+#academic-root.academic .ac-composer :is(.ac-format,.ac-segments) button{border-radius:clamp(0px,var(--hb-ac-edit-radius),8px)!important}
 @media(max-width:760px){
   #academic-root .ac-list-layout{grid-template-columns:minmax(0,1fr)}
   #academic-root .ac-main-title{flex-basis:100%}
@@ -1167,7 +1194,8 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         for (let c=0;c<3;c++) data[offset+c]=Math.max(0,Math.min(255,background[c]+(data[offset+c]-background[c])/coverage));
         data[offset+3]=Math.round(a*coverage*255);
     }
-    function syncEditorLayers() {
+    let minimapDirty = true, minimapIdle = 0;
+    function syncEditorLayers(paint = false) {
         const active = document.body?.classList.contains('hb170-scratchpad-active');
         for (const [source,copy] of minimapCopies) if (!active || !source.isConnected) {
             source.classList.remove('hb170-minimap-source');copy.remove();minimapCopies.delete(source);
@@ -1183,6 +1211,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
             const mapCut = map && getComputedStyle(map).display !== 'none' ? Math.max(0,(parseFloat(editor.style.width)||editor.clientWidth)-(parseFloat(map.style.left)||0)) : 0;
             if(editor.style.getPropertyValue('--hb170-minimap-cut')!==mapCut+'px') editor.style.setProperty('--hb170-minimap-cut',mapCut+'px');
             const source = map && [...map.children].find(el=>el.tagName==='CANVAS' && !el.classList.contains('minimap-decorations-layer') && !el.classList.contains('hb170-minimap-clear'));
+            if (!paint) continue;
             if (!source || !source.width || !source.height || source.width*source.height>2000000) continue;
             let copy = minimapCopies.get(source);
             try {
@@ -1201,7 +1230,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
                 else bg=editor.matches('.vs,.hc-light')?[255,255,254]:[30,30,30];
                 for(let i=0;i<pixels.data.length;i+=4) clearMinimapPixel(pixels.data,i,bg);
                 ctx.putImageData(pixels,0,0);
-                copy.style.cssText=source.style.cssText;
+                if (copy.style.cssText!==source.style.cssText) copy.style.cssText=source.style.cssText;
                 if (!copy.isConnected) { source.after(copy);minimapCopies.set(source,copy); }
                 source.classList.add('hb170-minimap-source');
             } catch(error) {
@@ -1210,17 +1239,56 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
             }
         }
     }
-    // 属性变化时同帧更新裁切，缩略图副本最多每 300ms 刷新，后台/退出 IDE 时停止绘制。
-    let layerFrame = 0;
+    // 裁切与像素处理彻底分离：滚动帧只更新 CSS，不读取 GPU canvas。
+    let layerFrame = 0, minimapTimer = 0;
     function scheduleEditorLayers() {
         if (layerFrame) return;
-        layerFrame=requestAnimationFrame(()=>{layerFrame=0;syncEditorLayers();});
+        layerFrame=requestAnimationFrame(()=>{layerFrame=0;syncEditorLayers(false);});
+    }
+    function queueMinimapPaint() {
+        minimapDirty = true;
+        clearTimeout(minimapTimer);
+        if (minimapIdle) {
+            if (typeof cancelIdleCallback === 'function') cancelIdleCallback(minimapIdle);
+            else clearTimeout(minimapIdle);
+            minimapIdle = 0;
+        }
+        // 连续输入/滚动期间只保留最后一次更新；停止操作 600ms 后才请求空闲任务。
+        minimapTimer=setTimeout(()=>{
+            minimapTimer=0;
+            if (!minimapDirty || document.hidden || !document.body?.classList.contains('hb170-scratchpad-active')) return;
+            const paint=()=>{minimapIdle=0;minimapDirty=false;syncEditorLayers(true);};
+            minimapIdle=typeof requestIdleCallback==='function' ? requestIdleCallback(paint,{timeout:2000}) : setTimeout(paint,50);
+        },600);
     }
     new MutationObserver(records=>{
-        if(records.some(r=>r.target.matches?.('.sticky-widget,.overflow-guard>.margin') ||
-            [...r.addedNodes].some(n=>n.nodeType===1 && (n.matches('.monaco-editor,.sticky-widget,.minimap') || n.querySelector('.monaco-editor'))))) scheduleEditorLayers();
-    }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']});
-    setInterval(syncEditorLayers,300);
+        let clip=false, paint=false;
+        for (const r of records) {
+            if (r.target.matches?.('.sticky-widget,.overflow-guard>.margin')) clip=true;
+            if (r.type==='attributes') {
+                // 主题/布局变化需要刷新缩略图；忽略脚本自己的裁切变量变化。
+                if (r.target.matches?.('.monaco-editor')) {
+                    if (r.attributeName==='class') paint=true;
+                    else if (r.oldValue?.replace(/--hb170-[^;]+;?/g,'') !== r.target.getAttribute('style')?.replace(/--hb170-[^;]+;?/g,'')) paint=true;
+                }
+                if (r.target.matches?.('.minimap') || (r.target.tagName==='CANVAS' && !r.target.classList.contains('hb170-minimap-clear') && ['width','height'].includes(r.attributeName))) paint=true;
+                continue;
+            }
+            // 不在 Monaco 高频变更的代码行上递归 querySelector。
+            if (r.target.closest?.('.monaco-editor')) continue;
+            if ([...r.addedNodes].some(n=>n.nodeType===1 && (n.matches('.monaco-editor,.scratchpad-container') || n.querySelector('.monaco-editor')))) {clip=true;paint=true;}
+        }
+        if(clip) scheduleEditorLayers();
+        if(paint) queueMinimapPaint();
+    }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['style','class','width','height']});
+    for (const event of ['input','scroll','pointerup','keyup']) document.addEventListener(event,e=>{
+        if(e.target.closest?.('.scratchpad-container')) queueMinimapPaint();
+    },{capture:true,passive:true});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueMinimapPaint();});
+    window.addEventListener('resize',()=>{scheduleEditorLayers();queueMinimapPaint();},{passive:true});
+    // 仅做低频清理和几何同步；闲置时不再反复 getImageData / putImageData。
+    setInterval(()=>syncEditorLayers(false),1500);
+    queueMinimapPaint();
     let expectedRootVars = {}, expectedBodyClasses = {};
     function applyAll(rescan = true, persist = true) {
         const root = document.documentElement, body = document.body, darkRGB = settings.dark ? '29,32,45' : '255,255,255';
