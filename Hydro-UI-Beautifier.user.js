@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.5
+// @version      1.15.6
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.5';
+    const VERSION = '1.15.6';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -743,7 +743,9 @@ body:not(.hb170-scratchpad-active) .main .section.hb170-card:has(>.section__body
 .autocomplete-list li:is([aria-selected=true],[data-focus=true]){background:color-mix(in srgb,var(--hb-accent) 24%,var(--hb-panel-bg))!important}
 /* 评测筛选：autocomplete-wrapper 内的真实 input 没有 textbox class。 */
 body:not(.hb170-scratchpad-active) .main #record-filter-form :is(.autocomplete-container,.autocomplete-wrapper){
-  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:var(--hb-global-radius)!important
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:var(--hb-global-radius)!important;
+  /* 输入框高度变化不应让包装层生成滚动条；候选列表仍使用自己的滚动容器。 */
+  overflow:visible!important;max-height:none!important
 }
 body:not(.hb170-scratchpad-active) .main #record-filter-form :is(.autocomplete-wrapper>input,input.textbox,select){
   box-sizing:border-box;max-width:100%;min-width:0;min-height:2.25rem;
