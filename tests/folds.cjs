@@ -24,8 +24,24 @@ info.open=false; d.dispatchEvent(new w.Event('pjax:complete')); await wait(); as
 const fresh=d.createElement('p'); fresh.textContent=':::info[新增]\n动态正文\n:::'; d.querySelector('#article').append(fresh); await wait(); assert.equal(d.querySelectorAll('.hb170-fold').length,5);
 assert.notEqual(w.getComputedStyle(d.querySelector('.toolbar-item a')).borderRadius,'0px');
 assert.notEqual(w.getComputedStyle(d.querySelector('.sticky-widget')).backgroundColor,'rgb(255, 255, 255)');
-assert.equal(w.getComputedStyle(d.querySelector('canvas')).mixBlendMode,'multiply');
-d.querySelector('.monaco-editor').className='monaco-editor vs-dark'; assert.equal(w.getComputedStyle(d.querySelector('canvas')).mixBlendMode,'screen');
+assert.equal(w.getComputedStyle(d.querySelector('canvas')).mixBlendMode,'normal');
+d.querySelector('.monaco-editor').className='monaco-editor vs-dark'; assert.equal(w.getComputedStyle(d.querySelector('canvas')).mixBlendMode,'normal');
+// Mimic the site decorations and the reported inline right:50% positioning.
+const toolbar=d.querySelector('.toolbar'), item=d.querySelector('.toolbar-item');
+assert.equal(w.getComputedStyle(toolbar).backgroundColor,'rgba(0, 0, 0, 0)');
+assert.equal(w.getComputedStyle(item).boxShadow,'none');
+let copied=0; const copy=item.querySelector('a'); copy.addEventListener('click',e=>{e.preventDefault();copied++}); copy.click(); assert.equal(copied,1);
+const sticky=d.querySelector('.sticky-widget'); sticky.style.right='50%';
+assert.equal(w.getComputedStyle(sticky).left,'0px');
+assert.equal(w.getComputedStyle(sticky).right,'auto');
+assert.equal(w.getComputedStyle(sticky).backdropFilter,'none');
+assert.equal(w.getComputedStyle(sticky).getPropertyValue('--hb170-sticky-bg').trim(),'#1d202d');
+const canvas=d.querySelector('canvas');
+assert(w.getComputedStyle(canvas).filter.includes('0.2126 0.7152 0.0722 0 0'));
+d.querySelector('.monaco-editor').className='monaco-editor vs';
+assert(w.getComputedStyle(canvas).filter.includes('-0.2126 -0.7152 -0.0722 0 1'));
+d.body.classList.add('hb170-light');
+assert.equal(w.getComputedStyle(sticky).getPropertyValue('--hb170-sticky-bg').trim(),'#f6f7fb');
 console.log('PASS: fold types/nesting/open/math/code exclusion/unmatched/dynamic/idempotence; Copy radius; sticky/minimap styles');
 } finally {w.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.0
+// @version      1.15.2
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.0';
+    const VERSION = '1.15.2';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -789,15 +789,31 @@ body.hb170-scratchpad-active .scratchpad-container .scratchpad__data-input>pre[c
   border:0!important;box-shadow:none!important;border-radius:0!important;
   white-space:pre-wrap!important;overflow-wrap:anywhere;line-height:1.5
 }
-/* minimap 的底色由编辑器主题绘入 canvas，必须按 Monaco 主题而非卡片深浅色处理。 */
-body.hb170-scratchpad-active .monaco-editor:is(.vs,.hc-light) .minimap>canvas{mix-blend-mode:multiply}
-body.hb170-scratchpad-active .monaco-editor:is(.vs-dark,.hc-black) .minimap>canvas{mix-blend-mode:screen}
+/* Canvas 底色已绘入像素；混合模式在 contain/transform 层内会失效。
+   仅对缩略图应用亮度转 alpha 滤镜，不修改 canvas/context，不拦截编辑器绘制与点击。 */
+body.hb170-scratchpad-active .monaco-editor .minimap>canvas{mix-blend-mode:normal!important}
+body.hb170-scratchpad-active .monaco-editor:is(.vs,.hc-light) .minimap>canvas:not(.minimap-decorations-layer){filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='clear' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -0.2126 -0.7152 -0.0722 0 1'/%3E%3C/filter%3E%3C/svg%3E%23clear")!important}
+body.hb170-scratchpad-active .monaco-editor:is(.vs-dark,.hc-black) .minimap>canvas:not(.minimap-decorations-layer){filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='clear' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0.2126 0.7152 0.0722 0 0'/%3E%3C/filter%3E%3C/svg%3E%23clear")!important}
+body.hb170-scratchpad-active .monaco-editor .minimap :is(.minimap-shadow-visible,.minimap-shadow-hidden){box-shadow:none!important;background:transparent!important}
 body.hb170-scratchpad-active .monaco-editor .sticky-widget{
-  --vscode-editorStickyScroll-background:transparent;--vscode-editorStickyScrollHover-background:var(--hb-panel-fill);
-  background:var(--hb-global-bg)!important;backdrop-filter:blur(var(--hb-global-blur));
+  --vscode-editorStickyScroll-background:var(--hb170-sticky-bg);
+  --vscode-editorStickyScrollHover-background:var(--hb-panel-fill);
+  --hb170-sticky-bg:#1d202d;
+  background:var(--hb170-sticky-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  left:0!important;right:auto!important;margin-left:0!important;transform:none!important;
+  z-index:20!important;isolation:isolate;overflow:hidden;
   border-bottom:1px solid var(--hb-panel-line)!important
 }
+body.hb170-scratchpad-active.hb170-light .monaco-editor .sticky-widget{--hb170-sticky-bg:#f6f7fb}
 body.hb170-scratchpad-active .monaco-editor .sticky-widget :is(.sticky-widget-line-numbers,.sticky-widget-lines-scrollable,.sticky-widget-lines,.sticky-line-content,.sticky-line-number){background:transparent!important}
+/* 去掉工具条两层外壳的黑底/边框；只由真正可点击的按钮绘制一层外观。 */
+body .main .code-toolbar>.toolbar,
+body .main .code-toolbar>.toolbar>.toolbar-item{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+body .main .code-toolbar>.toolbar::before,body .main .code-toolbar>.toolbar::after,
+body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar>.toolbar>.toolbar-item::after{content:none!important}
 /* Prism 的 Copy/填充按钮并不是 .button；不替换节点，保留原复制事件。 */
 .main .code-toolbar>.toolbar>.toolbar-item>:is(a,button,span){
   display:inline-block;box-sizing:border-box;padding:.2rem .55rem!important;
@@ -816,6 +832,11 @@ body.hb170-scratchpad-active .monaco-editor .sticky-widget :is(.sticky-widget-li
 .hb170-fold>.hb170-fold-body{padding:.75rem 1rem;min-width:0}
 .hb170-fold>.hb170-fold-body>:first-child{margin-top:0}
 .hb170-fold>.hb170-fold-body>:last-child{margin-bottom:0}
+#hb170-release-notes{box-sizing:border-box;width:min(520px,calc(100vw - 32px));max-height:80vh;overflow:auto;padding:24px;border:1px solid var(--hb-panel-line);border-radius:var(--hb-global-radius,16px);background:var(--hb-panel-bg,#1e212e);color:var(--hb-text,#f0f0f5);box-shadow:0 18px 60px #0008;font:14px/1.7 system-ui,sans-serif}
+#hb170-release-notes::backdrop{background:#0007}
+#hb170-release-notes h2{font-size:20px;color:inherit;margin:0 0 12px}
+#hb170-release-notes li{margin:.5em 0;overflow-wrap:anywhere}
+#hb170-release-notes button{padding:8px 18px;border:0;border-radius:8px;background:var(--hb-accent);color:var(--hb-panel-control-text);cursor:pointer}
 /* 将 Hydro 原有选中线和学术页面选中线统一成强调色。 */
 #menu.nav{--hn-active:var(--hb-accent)!important}
 #menu.nav .nav__item.nav--active{border-color:var(--hb-accent)!important}
@@ -1245,6 +1266,52 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         }
         return 0;
     }
+    // 更新说明由仓库维护，精确匹配已安装版本，避免把尚未安装版本当作本次更新。
+    const NOTES_KEY = KEY + '_notes_seen';
+    async function showReleaseNotes() {
+        try {
+            const seen = typeof GM_getValue === 'function' ? GM_getValue(NOTES_KEY, '') : localStorage.getItem(NOTES_KEY);
+            if (seen && compareVersion(seen, VERSION) >= 0) return;
+            const path = 'release-notes.json';
+            let notes;
+            for (const url of [
+                `https://raw.githubusercontent.com/${UPDATE.repo}/${UPDATE.branch}/${path}`,
+                `https://api.github.com/repos/${UPDATE.repo}/contents/${path}?ref=${UPDATE.branch}`
+            ]) {
+                try {
+                    const response = JSON.parse(await remoteText(url));
+                    const data = response.content ? JSON.parse(decodeURIComponent(escape(atob(response.content.replace(/\s/g,''))))) : response;
+                    const entry = data.releases?.[VERSION];
+                    if (!entry || typeof entry.title !== 'string' || !Array.isArray(entry.items) || !entry.items.length || !entry.items.every(x=>typeof x==='string')) throw new Error('没有当前版本说明');
+                    notes = entry; break;
+                } catch (error) { console.debug('[HB] 更新简介读取失败', error); }
+            }
+            if (!notes || document.getElementById('hb170-release-notes')) return;
+            const dialog = document.createElement('dialog'); dialog.id = 'hb170-release-notes';
+            dialog.setAttribute('aria-labelledby','hb170-notes-title');
+            const heading = document.createElement('h2'); heading.id = 'hb170-notes-title'; heading.textContent = `更新至 v${VERSION}`;
+            const title = document.createElement('p'); title.textContent = notes.title;
+            const list = document.createElement('ul');
+            for (const text of notes.items.slice(0,30)) { const li = document.createElement('li'); li.textContent = text; list.append(li); }
+            const button = document.createElement('button'); button.type = 'button'; button.textContent = '知道了';
+            let acknowledged = false;
+            const acknowledge = () => {
+                if (acknowledged) return;
+                acknowledged = true;
+                try {
+                    if (typeof GM_setValue === 'function') GM_setValue(NOTES_KEY, VERSION);
+                    else localStorage.setItem(NOTES_KEY, VERSION);
+                } catch (error) { console.warn('[HB] 无法保存简介已读状态',error); }
+                dialog.remove();
+            };
+            button.addEventListener('click',acknowledge);
+            dialog.addEventListener('cancel',e=>{e.preventDefault();acknowledge();});
+            dialog.addEventListener('close',acknowledge);
+            dialog.append(heading,title,list,button); document.body.append(dialog);
+            if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open','');
+            button.focus();
+        } catch (error) { console.debug('[HB] 更新简介暂不可用',error); }
+    }
     function readUpdateCache() {
         try { const raw = JSON.parse(localStorage.getItem(UPDATE_KEY) || 'null'); return raw && typeof raw === 'object' ? raw : null; }
         catch { return null; }
@@ -1567,6 +1634,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     mount(); applyStickyFooter(); syncUI(); refreshBaseFontSize(); applyAll();
     // 自动更新：启动后先渲染页面，再检查（不阻塞首屏）。
     paintUpdateStatus();
+    setTimeout(showReleaseNotes, 600);
     setTimeout(() => { checkUpdate(false, true); }, 1200);
     if (document.readyState !== 'complete') window.addEventListener('load', () => setTimeout(() => { checkUpdate(false, true); }, 800), { once: true });
     window.addEventListener('resize',()=>{refreshBaseFontSize();applyStickyFooter();refreshProblemNavigation();});
