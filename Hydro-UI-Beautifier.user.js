@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.4
+// @version      1.15.5
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.4';
+    const VERSION = '1.15.5';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -741,6 +741,46 @@ body:not(.hb170-scratchpad-active) .main .section.hb170-card:has(>.section__body
 .main .section:has(.autocomplete-list) :is(.section__body,.row,.columns){overflow:visible!important}
 .autocomplete-list{z-index:1000!important;background:var(--hb-panel-bg)!important;color:var(--hb-text)!important;border:1px solid var(--hb-panel-line);border-radius:10px!important}
 .autocomplete-list li:is([aria-selected=true],[data-focus=true]){background:color-mix(in srgb,var(--hb-accent) 24%,var(--hb-panel-bg))!important}
+/* 评测筛选：autocomplete-wrapper 内的真实 input 没有 textbox class。 */
+body:not(.hb170-scratchpad-active) .main #record-filter-form :is(.autocomplete-container,.autocomplete-wrapper){
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:var(--hb-global-radius)!important
+}
+body:not(.hb170-scratchpad-active) .main #record-filter-form :is(.autocomplete-wrapper>input,input.textbox,select){
+  box-sizing:border-box;max-width:100%;min-width:0;min-height:2.25rem;
+  border:var(--hb170-border-width,1px) solid var(--hb-global-border)!important;
+  border-radius:clamp(0px,calc(var(--hb-global-radius) - 6px),12px)!important;
+  background:var(--hb-global-bg)!important;color:var(--hb-text)!important;
+  box-shadow:none!important;padding:.4rem .65rem!important;color-scheme:dark
+}
+body.hb170-light:not(.hb170-scratchpad-active) .main #record-filter-form :is(.autocomplete-wrapper>input,input.textbox,select){color-scheme:light}
+body .main #record-filter-form select option{background:var(--hb-panel-bg);color:var(--hb-text)}
+body .main #record-filter-form input::placeholder{color:var(--hb-panel-muted);opacity:1}
+body .main #record-filter-form :is(input,select):focus-visible{outline:2px solid var(--hb-accent)!important;outline-offset:1px!important}
+body .main #record-filter-form .record-filter-actions :is(button,a){white-space:nowrap!important;overflow-wrap:normal!important}
+/* Tether portal：只给 drop-content 一层玻璃，不更改外层定位/transform/z-index。 */
+body .drop.nav__dropdown:has(#menu-nav-user){background:transparent!important;border:0!important;box-shadow:none!important}
+body .drop.nav__dropdown>.drop-content:has(>#menu-nav-user){
+  background:var(--hb-global-bg)!important;color:var(--hb-text)!important;
+  border:var(--hb170-border-width,1px) solid var(--hb-global-border)!important;
+  border-radius:var(--hb-global-radius)!important;box-shadow:var(--hb-global-shadow)!important;
+  backdrop-filter:blur(var(--hb-global-blur));-webkit-backdrop-filter:blur(var(--hb-global-blur));
+  overflow:hidden
+}
+body .drop.nav__dropdown>.drop-content:has(>#menu-nav-user)::before,
+body .drop.nav__dropdown>.drop-content:has(>#menu-nav-user)::after{content:none!important}
+body .drop.nav__dropdown .drop-content>#menu-nav-user{
+  box-sizing:border-box;background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:inherit!important;padding:.4rem!important;margin:0!important;
+  max-height:calc(100dvh - 5rem);overflow-y:auto
+}
+body .drop.nav__dropdown #menu-nav-user>.menu__item{background:transparent!important}
+body .drop.nav__dropdown #menu-nav-user .menu__link{
+  background:transparent!important;color:var(--hb-text)!important;border:0!important;box-shadow:none!important;
+  border-radius:clamp(0px,calc(var(--hb-global-radius) - 6px),12px)!important
+}
+body .drop.nav__dropdown #menu-nav-user .menu__link:is(:hover,:focus-visible){background:var(--hb-panel-fill)!important}
+body .drop.nav__dropdown #menu-nav-user .menu__link:focus-visible{outline:2px solid var(--hb-accent)!important;outline-offset:-2px!important}
+body .drop.nav__dropdown #menu-nav-user .menu__seperator{background:transparent!important;border-color:var(--hb-global-border)!important}
 /* 引用块不是 pre：单独处理，不改 KaTeX 或关键字的内部颜色。 */
 .main .typo blockquote{
   background:var(--hb170-bg,var(--hb-global-bg))!important;color:inherit!important;

@@ -3,7 +3,7 @@
 一个 Hydro 站点的篡改猴（Tampermonkey / Violentmonkey / Userscripts）美化脚本。
 
 - 站点：`https://zsoj.gbfish.cn/`、内网镜像 `http://10.3.44.224/`（含带端口的写法，如 `http://10.3.44.224:8080/`），以及脚本头部 `@match` 里的其它 Hydro 站点
-- 当前版本：**v1.15.4**
+- 当前版本：**v1.15.5**
 - 脚本文件：`Hydro-UI-Beautifier.user.js`
 - 历史版本：`versions/Hydro-UI-Beautifier-<版本号>.user.js`
 
@@ -28,6 +28,12 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 - 或者直接打开上面的地址，脚本管理器会自动弹出安装页。
 
 首次本地安装的话，打开 `Hydro-UI-Beautifier.user.js` 把内容复制进「新建脚本」也可以，但那样脚本管理器不认识更新源，只能依赖脚本内置的更新检测（见下）。
+
+## v1.15.5 更新内容
+
+- 评测记录筛选栏的真实自动补全 input（无 textbox class）和状态选择框补齐卡片圆角、半透明背景及深浅色配色；不改变隐藏 dummy 输入、表单参数、自动补全列表与原生筛选布局。
+- body 下的用户菜单 portal 改为单层玻璃背景，菜单项圆角、悬停与键盘焦点同步适配。保留外层 transform / position / z-index 与链接事件，菜单超出屏幕高度可滚动。
+- 纯 CSS 适配，不添加运行时观察器或轮询。新增最小 DOM 回归夹具，不保存用户私人页面数据。
 
 ## v1.15.4 更新内容
 
