@@ -3,7 +3,7 @@
 一个 Hydro 站点的篡改猴（Tampermonkey / Violentmonkey / Userscripts）美化脚本。
 
 - 站点：`https://zsoj.gbfish.cn/`、内网镜像 `http://10.3.44.224/`（含带端口的写法，如 `http://10.3.44.224:8080/`），以及脚本头部 `@match` 里的其它 Hydro 站点
-- 当前版本：**v1.15.8**
+- 当前版本：**v1.15.9**
 - 脚本文件：`Hydro-UI-Beautifier.user.js`
 - 历史版本：`versions/Hydro-UI-Beautifier-<版本号>.user.js`
 
@@ -28,6 +28,13 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 - 或者直接打开上面的地址，脚本管理器会自动弹出安装页。
 
 首次本地安装的话，打开 `Hydro-UI-Beautifier.user.js` 把内容复制进「新建脚本」也可以，但那样脚本管理器不认识更新源，只能依赖脚本内置的更新检测（见下）。
+
+## v1.15.9 更新内容
+
+- 本地壁纸存储改为 IndexedDB Blob，单文件最高 **100 MiB / 1600 万像素**，实际还受浏览器剩余配额限制。此为性能保护上限，不代表所有设备播放大动图都流畅；解码开销还取决于帧数和分辨率。
+- 不做 Base64 转换，不把图片内容放进 localStorage、配置历史或主题副本。仅加载一次 Blob 并缓存 object URL，切换时释放旧 URL，不新增逐帧处理。
+- 仅保留最近上传的一张本地壁纸，避免磁盘无限增长。旧本地壁纸的撤销/主题引用可能失效；配置导出不包含新上传的本地图片，跨浏览器需要重新上传。旧版 data URL 配置继续兼容。
+- MIME、文件大小、解码尺寸、可用配额检查不通过时保留原设置；存储由当前站点浏览器管理，清理站点数据会删除本地图片。
 
 ## v1.15.8 更新内容
 
