@@ -1,0 +1,12 @@
+const {JSDOM}=require('jsdom'),fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{const dom=new JSDOM('<div id="panel"><nav>nav</nav><main class="main"></main><footer class="footer">Powered by Hydro</footer></div>',{url:'http://10.3.44.224/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document;
+try{w.matchMedia=()=>({matches:false,addEventListener(){}});w.ResizeObserver=class{observe(){}unobserve(){}};w.GM_xmlhttpRequest=()=>{};
+w.Image=class{set src(v){this.naturalWidth=1;this.naturalHeight=1;this.onload()}};
+w.eval(fs.readFileSync('Hydro-UI-Beautifier.user.js','utf8'));await new Promise(r=>setTimeout(r,250));
+const input=d.querySelector('#hb-wallpaper-file'),data='R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+Object.defineProperty(input,'files',{configurable:true,value:[new w.File([Buffer.from(data,'base64')],'wall.gif',{type:'image/gif'})]});input.dispatchEvent(new w.Event('change'));await new Promise(r=>setTimeout(r,100));
+const config=JSON.parse(w.localStorage.getItem('hydro_beautifier_v170'));assert(config.image.startsWith('data:image/gif;base64,'));assert.equal(d.querySelector('#hb-image-url').value,'');assert(d.querySelector('.hb170-bg-image').style.backgroundImage.includes('data:image/gif'));
+Object.defineProperty(input,'files',{configurable:true,value:[new w.File(['not image'],'x.txt',{type:'text/plain'})]});input.dispatchEvent(new w.Event('change'));assert.equal(JSON.parse(w.localStorage.getItem('hydro_beautifier_v170')).image,config.image);
+assert(d.querySelector('#panel').classList.contains('hb170-sticky-shell'));assert(d.querySelector('.footer').classList.contains('hb170-sticky-footer'));
+d.querySelector('#hb-image-clear').click();assert.equal(JSON.parse(w.localStorage.getItem('hydro_beautifier_v170')).image,'');console.log('PASS local GIF bytes persisted, URL field clean, invalid file preserves background, clear, footer shell');
+}finally{w.close()}})().catch(e=>{console.error(e);process.exitCode=1});

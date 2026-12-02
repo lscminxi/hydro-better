@@ -3,7 +3,7 @@
 一个 Hydro 站点的篡改猴（Tampermonkey / Violentmonkey / Userscripts）美化脚本。
 
 - 站点：`https://zsoj.gbfish.cn/`、内网镜像 `http://10.3.44.224/`（含带端口的写法，如 `http://10.3.44.224:8080/`），以及脚本头部 `@match` 里的其它 Hydro 站点
-- 当前版本：**v1.15.7**
+- 当前版本：**v1.15.8**
 - 脚本文件：`Hydro-UI-Beautifier.user.js`
 - 历史版本：`versions/Hydro-UI-Beautifier-<版本号>.user.js`
 
@@ -28,6 +28,12 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 - 或者直接打开上面的地址，脚本管理器会自动弹出安装页。
 
 首次本地安装的话，打开 `Hydro-UI-Beautifier.user.js` 把内容复制进「新建脚本」也可以，但那样脚本管理器不认识更新源，只能依赖脚本内置的更新检测（见下）。
+
+## v1.15.8 更新内容
+
+- 选中文本高亮背景跟随强调色，文字保留对比色。
+- 背景页支持本地图片上传（最大 2 MiB），GIF、动画 WebP、APNG 保留原动画，不经过 canvas 抽帧。文件以 data URL 保存在当前站点浏览器配置，不上传服务器，导出配置会包含图片。大文件可使用图片 URL。存储不足时保留旧背景。
+- IDE 模式切换后刷新页脚布局，使用 offsetTop 布局坐标代替可能受 fixed/transform 和滚动状态影响的视口坐标。
 
 ## v1.15.7 更新内容
 
