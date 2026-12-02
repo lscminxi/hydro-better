@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.9
+// @version      1.15.10
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.9';
+    const VERSION = '1.15.10';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -185,6 +185,11 @@
 ::selection{background:var(--hb-accent)!important;color:var(--hb-panel-control-text,#fff)!important}
 html.hb170-bg-active{min-height:100%;background:transparent!important}
 body.hb170-bg-active{min-height:100vh;min-height:100dvh;background:transparent!important;isolation:isolate}
+/* Hydro 退出 IDE 后写入 body.style.overflow='scroll'，无溢出也强制占用底部横向滚动条。
+   只覆盖此明确的退出状态，不碰 IDE/弹窗的 overflow:hidden，也不隐藏真实横向溢出。 */
+html.page--problem_detail body:not(.mode--scratchpad):not(.hb170-scratchpad-active):is([style*="overflow: scroll"],[style*="overflow:scroll"]){
+  overflow:auto!important
+}
 /* 吸底使用实际共同父容器（Hydro 通常是 #panel），不是强制 body。 */
 .hb170-sticky-shell{display:flex!important;flex-direction:column!important;box-sizing:border-box!important;min-height:calc(100vh - var(--hb-shell-offset,0px))!important;min-height:calc(100dvh - var(--hb-shell-offset,0px))!important}
 .hb170-sticky-shell>.hb170-sticky-main{flex:1 0 auto!important;min-height:0}
