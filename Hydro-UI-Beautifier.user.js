@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.8
+// @version      1.15.9
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -35,7 +35,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.8';
+    const VERSION = '1.15.9';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -963,7 +963,7 @@ ${check('border','显示卡片边框')}${range('borderOpacity','边框不透明�
 ${['native:普通卡片','table:题目表格','side:右侧栏','academic:学术板块'].map(x => { const [g,label] = x.split(':'); return `<h3>${label}</h3>${check(g+'FollowGlobal','跟随全局卡片设置')}${range(g+'Opacity','不透明度',MIN_CARD_OPACITY,100)}${range(g+'Blur','毛玻璃',0,30)}${range(g+'Radius','圆角',0,32)}`; }).join('')}
 <div class="grid"><button class="action secondary" id="hb-follow-all">全部跟随全局</button><button class="action secondary" id="hb-reset-groups">重置独立参数</button></div></section>
 <section data-page="layout" hidden><h3>页面布局</h3>${check('layoutEnabled','启用布局控制')}${range('width','内容最大宽度',900,2200,20)}${range('gap','栏间距',0,48)}${range('sideWidth','侧栏宽度比例',15,45)}<div class="item"><div class="label">布局模式</div><select data-select="layoutMode"><option value="auto">自动（保持 Hydro 原布局）</option><option value="wide">宽屏双栏</option><option value="single">单栏</option></select></div>${check('compact','紧凑模式')}<div class="hint">栏间距作用于 Hydro 的标准列布局；宽屏双栏和单栏只对检测到的主内容布局容器生效。</div><h3>字体</h3>${range('fontScale','全局字号比例',85,115)}<div class="hint">缩放以 rem 和继承字号为主；网页中固定像素字号或编辑器字号可能不受影响。</div></section>
-<section data-page="background" hidden><h3>背景模式</h3><div class="item"><select data-select="backgroundMode"><option value="image">图片/纯色</option><option value="gradient">渐变</option></select></div><div class="item"><label class="label">图片 URL</label><input id="hb-image-url" type="text" placeholder="https://..."></div><div class="grid"><button class="action" id="hb-image-apply">应用图片</button><button class="action secondary" id="hb-image-clear">清除图片</button></div><div class="item"><label class="label" for="hb-wallpaper-file">本地壁纸（支持 GIF / 动画 WebP / APNG，最大 2 MiB）</label><input id="hb-wallpaper-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif"><p class="hint">文件仅保存在本浏览器，不上传服务器；动图保留原始动画。较大动图可使用图片 URL。</p></div><div class="status" id="hb-image-status">背景尚未加载</div>
+<section data-page="background" hidden><h3>背景模式</h3><div class="item"><select data-select="backgroundMode"><option value="image">图片/纯色</option><option value="gradient">渐变</option></select></div><div class="item"><label class="label">图片 URL</label><input id="hb-image-url" type="text" placeholder="https://..."></div><div class="grid"><button class="action" id="hb-image-apply">应用图片</button><button class="action secondary" id="hb-image-clear">清除图片</button></div><div class="item"><label class="label" for="hb-wallpaper-file">本地壁纸（支持 GIF / 动画 WebP / APNG，最大 100 MiB / 1600 万像素）</label><input id="hb-wallpaper-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif"><p class="hint">文件以 Blob 保存在本浏览器 IndexedDB，不上传服务器；仅保留最近上传的一张。本地壁纸不包含在配置导出中，跨浏览器需重新上传。大动图仍可能增加解码开销。</p></div><div class="status" id="hb-image-status">背景尚未加载</div>
 ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${color('gradientB','渐变颜色 B')}${range('gradientAngle','渐变角度',0,360)}<h3>背景效果</h3>${range('opacity','图片透明度',0,100)}${range('bgBlur','背景模糊',0,20)}${range('overlay','遮罩强度',0,90)}${color('overlayColor','遮罩颜色')}${range('saturation','饱和度',0,200)}${range('brightness','亮度',20,180)}${range('contrast','对比度',20,180)}${check('noise','细微噪点纹理')}${check('enabled','启用背景层')}<div class="item"><div class="label">背景尺寸</div><select data-select="bgSize"><option>cover</option><option>contain</option><option>100% 100%</option></select></div><div class="item"><div class="label">背景位置</div><select data-select="bgPosition"><option>center</option><option>top</option><option>bottom</option><option>left</option><option>right</option></select></div></section>
 <section data-page="themes" hidden><h3>内置主题</h3><div class="grid">${Object.keys(THEMES).map(k => `<button class="preset" data-theme="${k}">${k.toUpperCase()}</button>`).join('')}</div><h3>自定义主题</h3><div class="item"><input id="hb-preset-name" type="text" placeholder="方案名称"></div><div class="grid"><button class="action" id="hb-preset-save">保存当前方案</button><button class="action secondary" id="hb-preset-delete">删除选中方案</button></div><div id="hb-custom-presets"></div>${color('accent','强调色')}<div class="hint">主题切换不会覆盖背景图片 URL 和独立板块参数。</div></section>
 <section data-page="tools" hidden><h3>页面诊断</h3><div class="grid"><button class="action" id="hb-scan">重新扫描卡片</button><button class="action secondary" id="hb-highlight">高亮识别结果</button></div><div class="status" id="hb-diagnostics">等待扫描</div><h3>配置管理</h3><div class="grid"><button class="action" id="hb-export">导出 JSON</button><button class="action secondary" id="hb-import">导入 JSON</button></div><input id="hb-file" type="file" accept=".json,application/json" hidden><div class="grid" style="margin-top:8px"><button class="action secondary" id="hb-copy">复制配置</button><button class="action secondary" id="hb-reset">恢复默认</button></div><h3>撤销/重做</h3><div class="grid"><button class="action secondary" id="hb-undo">撤销</button><button class="action secondary" id="hb-redo">重做</button></div><h3>自动更新</h3><div class="status" id="hb-update-status">尚未检查更新</div>
@@ -1173,7 +1173,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     function applyBackground() {
         bg.style.display = settings.enabled ? 'block' : 'none';
         bg.style.background = settings.backgroundMode === 'gradient' ? `linear-gradient(${settings.gradientAngle}deg,${settings.gradientA},${settings.gradientB})` : settings.background;
-        bgImage.style.backgroundImage = settings.image ? `url("${String(settings.image).replace(/["\\]/g, '\\$&')}")` : 'none';
+        renderWallpaper(settings.image);
         bgImage.style.backgroundPosition = settings.bgPosition; bgImage.style.backgroundSize = settings.bgSize;
         bgImage.style.opacity = settings.opacity / 100;
         bgImage.style.filter = `blur(${settings.bgBlur}px) saturate(${settings.saturation}%) brightness(${settings.brightness}%) contrast(${settings.contrast}%)`;
@@ -1394,7 +1394,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         $$('[data-check]',panel).forEach(el => el.checked = !!settings[el.dataset.check]);
         $$('[data-color]',panel).forEach(el => el.value = settings[el.dataset.color]);
         $$('[data-select]',panel).forEach(el => el.value = settings[el.dataset.select]);
-        $('#hb-image-url',panel).value = settings.image?.startsWith('data:') ? '' : (settings.image || '');
+        $('#hb-image-url',panel).value = (/^(data:|hb-local:)/.test(settings.image || '')) ? '' : (settings.image || '');
         updateLabels(); updatePresetButtons(); updateGroupInputs(); renderCustomPresets();
     }
     function changed() { updateLabels(); updateGroupInputs(); applyAll(); recordHistory(); }
@@ -1419,6 +1419,44 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     });
     $('#hb-follow-all',panel).addEventListener('click', () => { GROUPS.forEach(g => settings[g+'FollowGlobal']=true); syncUI(); changed(); toast('所有板块已改为跟随全局'); });
     $('#hb-reset-groups',panel).addEventListener('click', () => { GROUPS.forEach(g => {settings[g+'Opacity']=settings.cardOpacity;settings[g+'Blur']=settings.blur;settings[g+'Radius']=settings.radius;}); syncUI(); changed(); toast('独立参数已重置为当前全局值'); });
+    // Blob 不进入配置、撤销历史或主题副本；仅保存最近一张本地壁纸。
+    let wallpaperDB, wallpaperURL='', wallpaperRef='', wallpaperPending='';
+    function openWallpaperDB() {
+        if(!wallpaperDB) wallpaperDB=new Promise((resolve,reject)=>{
+            if(!window.indexedDB)return reject(new Error('浏览器不支持 IndexedDB'));
+            const req=indexedDB.open('hydro-beautifier-wallpaper',1);
+            req.onupgradeneeded=()=>req.result.createObjectStore('images');
+            req.onsuccess=()=>resolve(req.result);
+            req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('壁纸数据库被其他页面占用'));
+        }).catch(e=>{wallpaperDB=null;throw e;});
+        return wallpaperDB;
+    }
+    async function wallpaperStore(mode,callback) {
+        const db=await openWallpaperDB();
+        return new Promise((resolve,reject)=>{
+            const tx=db.transaction('images',mode), req=callback(tx.objectStore('images'));
+            tx.oncomplete=()=>resolve(req?.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('存储已取消'));
+        });
+    }
+    function renderWallpaper(ref) {
+        if(!ref?.startsWith('hb-local:')) {
+            wallpaperPending='';wallpaperRef='';
+            if(wallpaperURL){URL.revokeObjectURL(wallpaperURL);wallpaperURL='';}
+            const value=ref ? `url("${String(ref).replace(/["\\]/g,'\\$&')}")` : 'none';
+            if(bgImage.style.backgroundImage!==value)bgImage.style.backgroundImage=value;
+            return;
+        }
+        if(wallpaperRef===ref || wallpaperPending===ref)return;
+        wallpaperPending=ref;
+        wallpaperStore('readonly',store=>store.get('current')).then(record=>{
+            if(settings.image!==ref || wallpaperPending!==ref)return;
+            if(!record || record.ref!==ref)throw new Error('本地壁纸已被替换或不在此浏览器中，请重新上传');
+            const url=URL.createObjectURL(record.blob), old=wallpaperURL;
+            bgImage.style.backgroundImage=`url("${url}")`;wallpaperURL=url;wallpaperRef=ref;
+            if(old)URL.revokeObjectURL(old);
+        }).catch(e=>{if(settings.image===ref)$('#hb-image-status',panel).textContent=e.message;})
+        .finally(()=>{if(wallpaperPending===ref)wallpaperPending='';});
+    }
     let imageToken = 0;
     function applyImage(url) {
         const status = $('#hb-image-status',panel), token = ++imageToken, value = String(url||'').trim();
@@ -1430,15 +1468,34 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         img.onload = () => { if (token!==imageToken) return; try { localStorage.setItem(KEY,JSON.stringify({...settings,image:parsed.href,backgroundMode:'image'})); } catch { status.textContent='存储空间不足，原背景保持不变'; return; } settings.image=parsed.href; settings.backgroundMode='image'; syncUI(); applyAll(); recordHistory(); status.textContent=`加载成功：${img.naturalWidth} × ${img.naturalHeight}`; toast('背景图片已应用'); };
         img.onerror = () => { if (token===imageToken) status.textContent='图片加载失败，原背景保持不变'; }; img.src=parsed.href;
     }
-    $('#hb-wallpaper-file',panel).addEventListener('change',e=>{
-        const input=e.target, file=input.files?.[0]; input.value=''; if(!file)return;
+    $('#hb-wallpaper-file',panel).addEventListener('change',async e=>{
+        const input=e.target, file=input.files?.[0];input.value='';if(!file)return;
         const status=$('#hb-image-status',panel), token=++imageToken;
         if(!/^image\/(png|jpeg|gif|webp|avif)$/.test(file.type)){status.textContent='请选择 PNG/JPEG/GIF/WebP/AVIF 图片';return;}
-        if(file.size>2*1024*1024){status.textContent='本地图片不能超过 2 MiB，较大动图请使用 URL';return;}
-        const reader=new FileReader();
-        reader.onload=()=>{if(token===imageToken)applyImage(reader.result);};
-        reader.onerror=()=>{if(token===imageToken)status.textContent='读取失败，原背景保持不变';};
-        reader.readAsDataURL(file);
+        if(file.size>100*1024*1024){status.textContent='图片超过 100 MiB 性能保护上限';return;}
+        let url='';
+        try {
+            status.textContent='正在检查本地壁纸…';
+            const estimate=await navigator.storage?.estimate?.();
+            if(estimate?.quota && estimate.quota-(estimate.usage||0)<file.size*1.2)throw new Error('可用存储空间不足，原背景保持不变');
+            if(token!==imageToken)return;
+            url=URL.createObjectURL(file);
+            const img=new Image();
+            await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('无法解码此图片'));img.src=url;});
+            if(token!==imageToken)return;
+            if(!img.naturalWidth || !img.naturalHeight || img.naturalWidth*img.naturalHeight>16000000)throw new Error('图片超过 1600 万像素性能保护上限');
+            const ref='hb-local:'+Date.now()+'-'+Math.random().toString(36).slice(2);
+            // 请求在同一事务中排队；旧请求即使较晚结束也不能覆盖新上传。
+            const db=await openWallpaperDB();if(token!==imageToken)return;
+            await new Promise((resolve,reject)=>{
+                const tx=db.transaction('images','readwrite');tx.objectStore('images').put({ref,blob:file},'current');
+                tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('保存已取消'));
+            });
+            if(token!==imageToken)return;
+            settings.image=ref;settings.backgroundMode='image';syncUI();applyAll();recordHistory();
+            status.textContent=`已保存本地壁纸：${img.naturalWidth} × ${img.naturalHeight}，${(file.size/1048576).toFixed(1)} MiB`;
+        }catch(err){if(token===imageToken)status.textContent='上传失败：'+err.message;}
+        finally{if(url)URL.revokeObjectURL(url);}
     });
     $('#hb-image-apply',panel).addEventListener('click', () => applyImage($('#hb-image-url',panel).value));
     $('#hb-image-clear',panel).addEventListener('click', () => { applyImage(''); $('#hb-image-url',panel).value=''; });
