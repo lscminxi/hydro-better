@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.10
+// @version      1.15.11
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
 // @match        http://zsoj.gbfish.cn/*
+// @match        http://zsoj-minxi.cc.cd/*
 // @match        http://10.3.44.224/*
 // @match        https://10.3.44.224/*
 // @match        http://10.3.44.224:*
@@ -35,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.10';
+    const VERSION = '1.15.11';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
