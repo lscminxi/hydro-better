@@ -32,6 +32,7 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 ## v1.15.15 更新内容
 
 - 修复新增的作业生成器、共享作业、题库选题和更新公告按钮文字未居中的问题，统一水平和垂直居中，保留圆角、透明度和交互，不修改 Hydro 原生按钮。
+- 在生成器内加入作业生成、GitHub 提交与 PR 合并步骤；[完整流程和 JSON 示例](homework/README.md)。
 
 ## v1.15.14 更新内容
 
