@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.13
+// @version      1.15.14
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.13';
+    const VERSION = '1.15.14';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -914,16 +914,35 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
 .typo details.ac-fold{border-radius:var(--hb-global-radius,16px)!important;background:var(--hb-global-bg,rgba(29,32,45,.2))!important;overflow:hidden!important;border:1px solid var(--hb-global-border,rgba(255,255,255,.12))!important}
 .typo details.ac-fold>summary{background:transparent!important;border-radius:inherit}
 .typo details.ac-fold>.ac-fold-body{background:transparent!important}
-#hb170-homework-draft{padding:.75em 1em;border-top:1px solid var(--hb-global-border);overflow-wrap:anywhere}
-#hb170-homework-draft label{display:block;margin:.5em 0}
-#hb170-homework-draft :is(input,textarea){box-sizing:border-box;width:100%;max-width:100%}
-#hb170-homework-draft textarea{min-height:5em}
+/* 共享练习与生成器采用同一套玻璃外观；只影响脚本新增的控件。 */
+#hb170-homework-controls,#hb170-bank-draft{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;padding:.85rem 1rem}
+#hb170-homework-controls small{flex-basis:100%;color:var(--hb-panel-muted);line-height:1.5}
+#hb170-homework-controls label{display:flex;align-items:center;gap:.5rem}
+#hb170-homework-controls :is(button,select),#hb170-homework-draft :is(input,textarea,button),#hb170-homework-controls a.button,#hb170-bank-draft a.button,.hb170-add-problem,#hb170-homework-custom button{
+  box-sizing:border-box;max-width:100%;border:1px solid var(--hb-global-border)!important;border-radius:clamp(4px,var(--hb-global-radius,16px),12px)!important;background:var(--hb-global-bg,rgba(29,32,45,.2))!important;color:var(--hb-text,#f0f0f5)!important;box-shadow:none!important
+}
+#hb170-homework-draft :is(input,textarea){width:100%;padding:.65rem .8rem;line-height:1.5}
+#hb170-homework-draft :is(button),#hb170-homework-controls a.button,#hb170-bank-draft a.button,.hb170-add-problem,#hb170-homework-custom button{padding:.5rem .85rem;cursor:pointer}
+#hb170-homework-draft :is(button,input,textarea):focus-visible,#hb170-homework-controls :is(a,select):focus-visible,.hb170-add-problem:focus-visible{outline:2px solid var(--hb-accent);outline-offset:2px}
+#hb170-homework-draft{box-sizing:border-box;margin:.25rem 1rem 1rem;padding:1rem;border:1px solid var(--hb-global-border);border-radius:var(--hb-global-radius,16px);background:var(--hb-global-bg,rgba(29,32,45,.2));-webkit-backdrop-filter:blur(var(--hb-global-blur,0px));backdrop-filter:blur(var(--hb-global-blur,0px));color:var(--hb-text);overflow-wrap:anywhere}
+#hb170-homework-draft>summary{cursor:pointer;font-weight:700;font-size:1.05em;line-height:1.5}
+#hb170-homework-draft>p{color:var(--hb-panel-muted);line-height:1.6;margin:.75rem 0}
+#hb170-homework-draft label{display:block;margin:.8rem 0;color:var(--hb-text);font-weight:600}
+#hb170-homework-draft label :is(input,textarea){display:block;margin-top:.35rem;font-weight:400}
+#hb170-homework-draft textarea{min-height:5em;resize:vertical}
+#hb170-homework-draft .hb170-manual-add{display:flex;align-items:end;gap:.6rem;flex-wrap:wrap}
+#hb170-homework-draft .hb170-manual-add label{flex:1 1 12rem;margin:.2rem 0}
+#hb170-homework-draft .hb170-manual-add button{min-height:2.75rem}
+#hb170-homework-draft ol{display:grid;gap:.5rem;padding:0;list-style:none;counter-reset:hb-draft}
+#hb170-homework-draft ol li{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.55rem .7rem;border:1px solid var(--hb-global-border);border-radius:clamp(4px,var(--hb-global-radius,16px),12px);background:var(--hb-panel-fill,rgba(255,255,255,.06));counter-increment:hb-draft}
+#hb170-homework-draft ol li::before{content:counter(hb-draft) ".";color:var(--hb-panel-muted)}
+#hb170-homework-draft ol li button{margin-inline-start:auto}
+#hb170-homework-draft>.hb170-draft-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+#hb170-homework-draft>.hb170-draft-actions .hb170-generate{background:var(--hb-accent)!important;color:var(--hb-panel-control-text,#fff)!important;border-color:transparent!important}
+#hb170-homework-draft textarea[hidden],#hb170-homework-draft button[hidden],#hb170-homework-custom[hidden],.hb170-homework-hidden{display:none!important}
 .hb170-add-problem{margin-inline-start:.5em;white-space:nowrap}
-#hb170-bank-draft{padding:.75em 1em;display:flex;gap:.75em;align-items:center;flex-wrap:wrap}
-#hb170-homework-controls{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;padding:.75em 1em}
-#hb170-homework-controls button,#hb170-homework-controls select{max-width:100%}
+.hb170-add-problem[aria-pressed="true"]{border-color:var(--hb-accent)!important}
 #hb170-homework-custom{padding:1em}
-#hb170-homework-custom[hidden],.hb170-homework-hidden{display:none!important}
 #hb170-homework-custom .homework__item{list-style:none}
 #hb170-homework-custom p{white-space:pre-wrap;overflow-wrap:anywhere}
 /* 浏览器原生 details/summary：键盘可操作，折叠状态不受重扫影响。 */
@@ -936,7 +955,7 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
 .hb170-fold>.hb170-fold-body{padding:.75rem 1rem;min-width:0}
 .hb170-fold>.hb170-fold-body>:first-child{margin-top:0}
 .hb170-fold>.hb170-fold-body>:last-child{margin-bottom:0}
-#hb170-release-notes{box-sizing:border-box;width:min(520px,calc(100vw - 32px));max-height:80vh;overflow:auto;padding:24px;border:1px solid var(--hb-panel-line);border-radius:var(--hb-global-radius,16px);background:var(--hb-panel-bg,#1e212e);color:var(--hb-text,#f0f0f5);box-shadow:0 18px 60px #0008;font:14px/1.7 system-ui,sans-serif}
+#hb170-release-notes{box-sizing:border-box;width:min(520px,calc(100vw - 32px));max-height:80vh;overflow:auto;padding:24px;border:1px solid var(--hb-panel-line);border-radius:var(--hb-global-radius,16px);background:var(--hb-global-bg,rgba(29,32,45,.8));-webkit-backdrop-filter:blur(var(--hb-global-blur,0px));backdrop-filter:blur(var(--hb-global-blur,0px));color:var(--hb-text,#f0f0f5);box-shadow:0 18px 60px #0008;font:14px/1.7 system-ui,sans-serif}
 #hb170-release-notes::backdrop{background:#0007}
 #hb170-release-notes h2{font-size:20px;color:inherit;margin:0 0 12px}
 #hb170-release-notes li{margin:.5em 0;overflow-wrap:anywhere}
@@ -1849,25 +1868,40 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     function makeHomeworkGenerator() {
         const details=document.createElement('details');details.id='hb170-homework-draft';
         const summary=document.createElement('summary');summary.textContent='生成共享练习源码';details.append(summary);
-        const hint=document.createElement('p');hint.textContent='先在题库点击“加入草稿”。生成的是单个 JSON 作业对象，请复制并粘贴到 GitHub 的 assignments 数组中；提交并合并后才会公开显示。';details.append(hint);
+        const hint=document.createElement('p');hint.textContent='输入题号添加，也可以在题库点击“加入草稿”。生成的是单个 JSON 作业对象，请复制并粘贴到 GitHub 的 assignments 数组中；提交并合并后才会公开显示。';details.append(hint);
         const draft=readHomeworkDraft();
         function field(labelText,tag,value,max){const label=document.createElement('label');label.textContent=labelText;const input=document.createElement(tag);input.value=value;input.maxLength=max;label.append(input);details.append(label);return input;}
         const title=field('作业名称','input',draft.title,120),description=field('说明','textarea',draft.description,5000);
+        const manual=document.createElement('div');manual.className='hb170-manual-add';
+        const idLabel=document.createElement('label');idLabel.textContent='添加题目（输入题号）';
+        const idInput=document.createElement('input');idInput.type='text';idInput.placeholder='例如 P1000';idInput.maxLength=80;idInput.autocomplete='off';idInput.setAttribute('aria-label','题目题号');idLabel.append(idInput);
+        const add=document.createElement('button');add.type='button';add.className='button compact';add.textContent='添加题目';manual.append(idLabel,add);details.append(manual);
         const count=document.createElement('p');details.append(count);
         const list=document.createElement('ol');details.append(list);
         const output=document.createElement('textarea');output.readOnly=true;output.setAttribute('aria-label','生成的作业 JSON 源码');output.hidden=true;
-        const generate=document.createElement('button');generate.type='button';generate.className='button compact';generate.textContent='生成源码';
+        const generate=document.createElement('button');generate.type='button';generate.className='button compact hb170-generate';generate.textContent='生成源码';
         const copy=document.createElement('button');copy.type='button';copy.className='button compact';copy.textContent='复制源码';copy.hidden=true;
         const clear=document.createElement('button');clear.type='button';clear.className='button compact';clear.textContent='清空已选题目';
         const status=document.createElement('p');status.setAttribute('aria-live','polite');
-        details.append(generate,copy,clear,output,status);
+        const actions=document.createElement('div');actions.className='hb170-draft-actions';actions.append(generate,copy,clear);details.append(actions,output,status);
         function saveFields(){const data=readHomeworkDraft();data.title=title.value;data.description=description.value;return writeHomeworkDraft(data);}
         function invalidate(){output.hidden=true;copy.hidden=true;output.value='';status.textContent='';}
         title.addEventListener('input',()=>{saveFields();invalidate();});description.addEventListener('input',()=>{saveFields();invalidate();});
         function render(){
             const data=readHomeworkDraft();count.textContent=`已选 ${data.problems.length}/100 题`;list.replaceChildren();
-            for(const p of data.problems){const li=document.createElement('li');li.append(document.createTextNode(`${p.id} · ${p.title} `));const del=document.createElement('button');del.type='button';del.className='button compact';del.textContent='移除';del.setAttribute('aria-label',`移除 ${p.id}`);del.addEventListener('click',()=>{const d=readHomeworkDraft();d.problems=d.problems.filter(x=>x.id!==p.id);if(writeHomeworkDraft(d)){invalidate();render();}});li.append(del);list.append(li);}
+            for(const p of data.problems){const li=document.createElement('li');li.append(document.createTextNode(`${p.id}${p.title ? ' · ' + p.title : ''} `));const del=document.createElement('button');del.type='button';del.className='button compact';del.textContent='移除';del.setAttribute('aria-label',`移除 ${p.id}`);del.addEventListener('click',()=>{const d=readHomeworkDraft();d.problems=d.problems.filter(x=>x.id!==p.id);if(writeHomeworkDraft(d)){invalidate();render();}});li.append(del);list.append(li);}
         }
+        function addManual(){
+            const id=idInput.value.trim();
+            if(!validProblemId(id)){status.textContent='请输入有效题号：仅支持字母、数字、下划线、点和连字符。';idInput.focus();return;}
+            const data=readHomeworkDraft();
+            if(data.problems.some(p=>p.id===id)){status.textContent='该题已在草稿中。';idInput.focus();return;}
+            if(data.problems.length>=100){status.textContent='草稿最多 100 道题。';return;}
+            data.problems.push({id,title:''});
+            if(writeHomeworkDraft(data)){idInput.value='';invalidate();render();status.textContent=`已添加 ${id}。`;idInput.focus();}
+        }
+        add.addEventListener('click',addManual);
+        idInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addManual();}});
         details.addEventListener('toggle',()=>{if(details.open){invalidate();render();}});
         clear.addEventListener('click',()=>{if(!confirm('确定清空草稿中的所有题目？'))return;const d=readHomeworkDraft();d.problems=[];if(writeHomeworkDraft(d)){invalidate();render();}});
         generate.addEventListener('click',()=>{if(!saveFields())return;const d=readHomeworkDraft();if(!d.title.trim()){status.textContent='请填写作业名称。';return;}if(!d.problems.length){status.textContent='请先在题库添加题目。';return;}output.value=JSON.stringify(d,null,2);output.hidden=false;copy.hidden=false;status.textContent='已生成单个作业对象；请复制后粘贴到 assignments 数组中。';});
