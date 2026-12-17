@@ -3,7 +3,7 @@
 一个 Hydro 站点的篡改猴（Tampermonkey / Violentmonkey / Userscripts）美化脚本。
 
 - 站点：`https://zsoj.gbfish.cn/`、`http://zsoj-minxi.cc.cd/`、内网镜像 `http://10.3.44.224/`（含带端口的写法，如 `http://10.3.44.224:8080/`），以及脚本头部 `@match` 里的其它 Hydro 站点
-- 当前版本：**v1.15.13**
+- 当前版本：**v1.15.14**
 - 脚本文件：`Hydro-UI-Beautifier.user.js`
 - 历史版本：`versions/Hydro-UI-Beautifier-<版本号>.user.js`
 
@@ -28,6 +28,12 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 - 或者直接打开上面的地址，脚本管理器会自动弹出安装页。
 
 首次本地安装的话，打开 `Hydro-UI-Beautifier.user.js` 把内容复制进「新建脚本」也可以，但那样脚本管理器不认识更新源，只能依赖脚本内置的更新检测（见下）。
+
+## v1.15.14 更新内容
+
+- 作业页的“生成共享练习源码”新增题号输入框与“添加题目”按钮，可直接输入题号或按回车添加，无需依赖题库按钮。支持去重、移除和最多 100 题；题号只允许字母、数字、下划线、点和连字符。
+- 整理作业分类、选题与生成器控件样式，生成区和更新公告弹窗跟随全局圆角、透明度与模糊设置。
+- 草稿仍只存于当前站点的浏览器，生成的 JSON 需要手动提交到 GitHub。
 
 ## v1.15.13 更新内容
 
