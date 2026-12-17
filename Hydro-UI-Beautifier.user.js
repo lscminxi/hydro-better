@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.14
+// @version      1.15.15
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.14';
+    const VERSION = '1.15.15';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -922,7 +922,12 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
   box-sizing:border-box;max-width:100%;border:1px solid var(--hb-global-border)!important;border-radius:clamp(4px,var(--hb-global-radius,16px),12px)!important;background:var(--hb-global-bg,rgba(29,32,45,.2))!important;color:var(--hb-text,#f0f0f5)!important;box-shadow:none!important
 }
 #hb170-homework-draft :is(input,textarea){width:100%;padding:.65rem .8rem;line-height:1.5}
-#hb170-homework-draft :is(button),#hb170-homework-controls a.button,#hb170-bank-draft a.button,.hb170-add-problem,#hb170-homework-custom button{padding:.5rem .85rem;cursor:pointer}
+/* Hydro 按钮可能带固定行高或高度；仅在脚本新增的按钮上统一双轴居中。 */
+#hb170-homework-draft button,#hb170-homework-controls a.button,#hb170-bank-draft a.button,.hb170-add-problem,#hb170-homework-custom button,#hb170-release-notes button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+  box-sizing:border-box;height:auto!important;min-height:2.75rem;line-height:1.4!important;vertical-align:middle;
+  padding:.5rem .85rem;cursor:pointer
+}
 #hb170-homework-draft :is(button,input,textarea):focus-visible,#hb170-homework-controls :is(a,select):focus-visible,.hb170-add-problem:focus-visible{outline:2px solid var(--hb-accent);outline-offset:2px}
 #hb170-homework-draft{box-sizing:border-box;margin:.25rem 1rem 1rem;padding:1rem;border:1px solid var(--hb-global-border);border-radius:var(--hb-global-radius,16px);background:var(--hb-global-bg,rgba(29,32,45,.2));-webkit-backdrop-filter:blur(var(--hb-global-blur,0px));backdrop-filter:blur(var(--hb-global-blur,0px));color:var(--hb-text);overflow-wrap:anywhere}
 #hb170-homework-draft>summary{cursor:pointer;font-weight:700;font-size:1.05em;line-height:1.5}
@@ -959,7 +964,7 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
 #hb170-release-notes::backdrop{background:#0007}
 #hb170-release-notes h2{font-size:20px;color:inherit;margin:0 0 12px}
 #hb170-release-notes li{margin:.5em 0;overflow-wrap:anywhere}
-#hb170-release-notes button{padding:8px 18px;border:0;border-radius:8px;background:var(--hb-accent);color:var(--hb-panel-control-text);cursor:pointer}
+#hb170-release-notes button{border:0;border-radius:8px;background:var(--hb-accent);color:var(--hb-panel-control-text);cursor:pointer}
 /* 将 Hydro 原有选中线和学术页面选中线统一成强调色。 */
 #menu.nav{--hn-active:var(--hb-accent)!important}
 #menu.nav .nav__item.nav--active{border-color:var(--hb-accent)!important}
