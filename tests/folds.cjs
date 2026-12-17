@@ -1,7 +1,7 @@
 const { JSDOM } = require('jsdom');
 const fs = require('node:fs'), assert = require('node:assert/strict');
 const html = `<div class="main"><div class="typo" id="article">
-<p>::::info[标题 <span class="katex">x²</span>]{open}</p>
+<details class="ac-fold ac-fold-info" open><summary>原生折叠</summary><div class="ac-fold-body"><button>原生按钮</button></div></details><p>::::info[标题 <span class="katex">x²</span>]{open}</p>
 <p>正文 <strong>加粗</strong></p><p>:::success[]</p><p>嵌套</p><p>:::</p><p>::::</p>
 <p>:::warning<br>警告内容<br>:::</p><p>:::error[错误]\n错误内容\n:::</p>
 <pre><code>:::info[代码示例]\n内容\n:::</code></pre>
@@ -15,12 +15,13 @@ try {
 w.matchMedia=()=>({matches:false,addEventListener(){}}); w.ResizeObserver=class{observe(){}unobserve(){}}; w.GM_xmlhttpRequest=()=>{};
 w.eval(fs.readFileSync(require('node:path').join(__dirname,'../Hydro-UI-Beautifier.user.js'),'utf8'));
 const wait=()=>new Promise(r=>setTimeout(r,600)); await wait();
+const nativeFold=d.querySelector('details.ac-fold'); assert(nativeFold.open); assert.notEqual(w.getComputedStyle(nativeFold).borderRadius,'0px'); assert.equal(w.getComputedStyle(nativeFold.querySelector('summary')).backgroundColor,'rgba(0, 0, 0, 0)'); nativeFold.open=false;
 assert.equal(d.querySelectorAll('details.hb170-fold').length,4);
 const info=d.querySelector('details[data-kind=info]'); assert(info.open); assert(info.querySelector('summary .katex')); assert(info.querySelector('strong')); assert(info.querySelector('details[data-kind=success]'));
 assert.equal(d.querySelector('details[data-kind=warning] summary').textContent,'警告');
 assert(d.querySelector('#article').textContent.includes(':::info[没有结束]'));
 assert(d.querySelector('pre code').textContent.includes(':::info[代码示例]'));
-info.open=false; d.dispatchEvent(new w.Event('pjax:complete')); await wait(); assert(!info.open); assert.equal(d.querySelectorAll('.hb170-fold').length,4);
+info.open=false; d.dispatchEvent(new w.Event('pjax:complete')); await wait(); assert(!info.open); assert(!nativeFold.open); assert.equal(d.querySelectorAll('.hb170-fold').length,4);
 const fresh=d.createElement('p'); fresh.textContent=':::info[新增]\n动态正文\n:::'; d.querySelector('#article').append(fresh); await wait(); assert.equal(d.querySelectorAll('.hb170-fold').length,5);
 assert.notEqual(w.getComputedStyle(d.querySelector('.toolbar-item a')).borderRadius,'0px');
 assert.notEqual(w.getComputedStyle(d.querySelector('.sticky-widget')).backgroundColor,'rgb(255, 255, 255)');
