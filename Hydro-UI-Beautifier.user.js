@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.11
+// @version      1.15.12
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.11';
+    const VERSION = '1.15.12';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -910,6 +910,16 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
   border:1px solid var(--hb-panel-line)!important;box-shadow:none!important;line-height:1.35
 }
 .main .code-toolbar>.toolbar>.toolbar-item>:is(a,button):focus-visible{outline:2px solid var(--hb-accent);outline-offset:2px}
+/* 站点原生学术折叠框：只调整外观，保留原生 details 行为。 */
+.typo details.ac-fold{border-radius:var(--hb-global-radius,16px)!important;background:var(--hb-global-bg,rgba(29,32,45,.2))!important;overflow:hidden!important;border:1px solid var(--hb-global-border,rgba(255,255,255,.12))!important}
+.typo details.ac-fold>summary{background:transparent!important;border-radius:inherit}
+.typo details.ac-fold>.ac-fold-body{background:transparent!important}
+#hb170-homework-controls{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;padding:.75em 1em}
+#hb170-homework-controls button,#hb170-homework-controls select{max-width:100%}
+#hb170-homework-custom{padding:1em}
+#hb170-homework-custom[hidden],.hb170-homework-hidden{display:none!important}
+#hb170-homework-custom .homework__item{list-style:none}
+#hb170-homework-custom p{white-space:pre-wrap;overflow-wrap:anywhere}
 /* 浏览器原生 details/summary：键盘可操作，折叠状态不受重扫影响。 */
 .hb170-fold{--hb-fold-accent:#69b7ff;margin:1rem 0;border:1px solid var(--hb-panel-line);border-inline-start:3px solid var(--hb-fold-accent);border-radius:var(--hb-global-radius);background:var(--hb-global-bg);color:var(--hb-text);overflow:hidden}
 .hb170-fold[data-kind=success]{--hb-fold-accent:#51c98d}
@@ -1776,6 +1786,70 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
             .finally(() => { updateChecking = null; });
         return updateChecking;
     }
+    /* 共享练习清单仅从固定的 GitHub 仓库读取数据；绝不执行仓库内容。 */
+    const HOMEWORK_REPO = 'lscminxi/hydro-better';
+    const HOMEWORK_API = 'https://api.github.com/repos/' + HOMEWORK_REPO;
+    const HOMEWORK_EDIT = 'https://github.com/' + HOMEWORK_REPO + '/edit/main/homework/assignments.json';
+    let homeworkSection = null;
+    function mountHomework() {
+        if (!document.documentElement.classList.contains('page--homework_main')) return;
+        const form = document.querySelector('form[name="filter-form"]');
+        const section = form?.closest('.section');
+        const body = section?.querySelector('.section__body');
+        if (!section || !body || section === homeworkSection && section.querySelector('#hb170-homework-controls')) return;
+        homeworkSection = section;
+        const controls = document.createElement('div'); controls.id = 'hb170-homework-controls';
+        const label = document.createElement('label'); label.textContent = '分类：';
+        const select = document.createElement('select'); select.className = 'inline compact select'; select.setAttribute('aria-label','作业分类');
+        for (const [value,text] of [['all','所有'],['mine','我创建（共享）'],['admin','管理员创建']]) {
+            const option = document.createElement('option'); option.value = value; option.textContent = text; select.append(option);
+        }
+        label.append(select);
+        const create = document.createElement('a'); create.className = 'button compact'; create.href = HOMEWORK_EDIT; create.target = '_blank'; create.rel = 'noopener noreferrer'; create.textContent = '新建共享练习（GitHub）';
+        const info = document.createElement('small'); info.textContent = '共享公开清单，非账号私有；通过 GitHub 编辑并提交，合并后显示。';
+        const guide = document.createElement('a'); guide.href = 'https://github.com/' + HOMEWORK_REPO + '/blob/main/homework/README.md'; guide.target = '_blank'; guide.rel = 'noopener noreferrer'; guide.textContent = '格式说明';
+        controls.append(label,create,guide,info); section.insertBefore(controls,body);
+        const custom = document.createElement('div'); custom.id = 'hb170-homework-custom'; body.after(custom);
+        let loaded = false, pending = false;
+        const message = text => { custom.replaceChildren(); const p=document.createElement('p');p.textContent=text;custom.append(p); };
+        const openItem = (item) => {
+            custom.replaceChildren();
+            const back=document.createElement('button');back.type='button';back.className='button compact';back.textContent='返回作业列表';back.addEventListener('click',render);custom.append(back);
+            const heading=document.createElement('h2');heading.textContent=item.title;custom.append(heading);
+            const description=document.createElement('p');description.textContent=item.description;custom.append(description);
+            const list=document.createElement('ol');list.className='section__list';
+            for(const problem of item.problems){const li=document.createElement('li');li.className='section__list__item';const a=document.createElement('a');a.href='/p/'+encodeURIComponent(problem.id);a.textContent=problem.title || problem.id;li.append(a);list.append(li);}custom.append(list);
+        };
+        let items=[];
+        const render = () => {
+            custom.replaceChildren(); const list=document.createElement('ol');list.className='section__list homework__list';
+            if(!items.length){message('暂无共享练习。');return;}
+            for(const item of items){const li=document.createElement('li');li.className='section__list__item homework__item';const title=document.createElement('h1');title.className='homework__title';const button=document.createElement('button');button.type='button';button.className='button compact';button.textContent=item.title;button.addEventListener('click',()=>openItem(item));title.append(button);li.append(title);const p=document.createElement('p');p.textContent=`共享练习 · ${item.problems.length} 道题`;li.append(p);list.append(li);}custom.append(list);
+        };
+        async function load(){
+            if(loaded || pending)return; pending=true;message('正在读取共享练习…');
+            try{
+                const repo=JSON.parse(await remoteText(HOMEWORK_API));
+                if(repo.full_name?.toLowerCase()!==HOMEWORK_REPO || repo.owner?.login?.toLowerCase()!=='lscminxi')throw new Error('仓库所有者验证失败');
+                const result=JSON.parse(await remoteText(HOMEWORK_API+'/contents/homework/assignments.json?ref=main'));
+                if(result.path!=='homework/assignments.json' || result.encoding!=='base64' || typeof result.content!=='string')throw new Error('文件格式错误');
+                const bytes=Uint8Array.from(atob(result.content.replace(/\s/g,'')),c=>c.charCodeAt(0));
+                if(bytes.length>500000)throw new Error('文件过大');
+                const data=JSON.parse(new TextDecoder().decode(bytes));
+                if(!Array.isArray(data.assignments) || data.assignments.length>100)throw new Error('清单格式错误');
+                items=data.assignments.map(item=>{
+                    if(!item || typeof item.title!=='string' || !item.title.trim() || item.title.length>120 || typeof item.description!=='string' || item.description.length>5000 || !Array.isArray(item.problems) || item.problems.length>100)throw new Error('作业格式错误');
+                    return {title:item.title,description:item.description,problems:item.problems.map(p=>{
+                        if(!p || typeof p.id!=='string' || !/^[A-Za-z0-9_.-]{1,80}$/.test(p.id) || p.id==='.' || p.id==='..' || (p.title!==undefined && (typeof p.title!=='string' || p.title.length>120)))throw new Error('题目格式错误');
+                        return {id:p.id,title:p.title || ''};
+                    })};
+                });
+                loaded=true;render();
+            }catch(e){message('读取共享练习失败：'+(e?.message||'未知错误')+'。切换分类可重试。');}finally{pending=false;}
+        }
+        select.addEventListener('change',()=>{body.classList.toggle('hb170-homework-hidden',select.value==='mine');custom.hidden=select.value==='admin';if(!custom.hidden)load();});
+        select.dispatchEvent(new Event('change'));
+    }
     $('#hb-update-check',panel).addEventListener('click', async () => { const btn = $('#hb-update-check',panel); btn.disabled = true; await checkUpdate(true, false); btn.disabled = false; });
     $('#hb-update-install',panel).addEventListener('click', () => {
         const url = updateState.url || updateState.download || UPDATE.raw;
@@ -1898,7 +1972,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         launch();
     }
     startWhenBodyReady(() => {
-    mount(); applyStickyFooter(); syncUI(); refreshBaseFontSize(); applyAll();
+    mount(); applyStickyFooter(); mountHomework(); syncUI(); refreshBaseFontSize(); applyAll();
     // 自动更新：启动后先渲染页面，再检查（不阻塞首屏）。
     paintUpdateStatus();
     setTimeout(showReleaseNotes, 600);
@@ -1906,7 +1980,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     if (document.readyState !== 'complete') window.addEventListener('load', () => setTimeout(() => { checkUpdate(false, true); }, 800), { once: true });
     window.addEventListener('resize',()=>{refreshBaseFontSize();applyStickyFooter();refreshProblemNavigation();});
     // 合并相关变动，避免每次文本、编辑器或消息更新都触发全页扫描。
-    const ownUI = '#hb170-panel,#hb170-trigger,#hb170-background,#hb170-toast,.hb170-media-frame';
+    const ownUI = '#hb170-panel,#hb170-trigger,#hb170-background,#hb170-toast,.hb170-media-frame,#hb170-homework-controls,#hb170-homework-custom';
     const scanSelector = '.main,#panel,.section,.card,.ui.segment,.panel,.ac-card,#academic-root,.academic-root,.section__table-container,.section__table,table.data-table,.record-scroll,.row,.footer,footer,#footer,.page-footer,.footer-container,.nav__item,.ac-board-link,.contest-problems,pre,img,picture,video,iframe,object,embed,.md-editor,.md-editor-preview,.typo,p';
     let queuedScan = 0;
     function relevantNode(node) {
@@ -1924,7 +1998,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         if (!needed) return;
         queuedScan = setTimeout(() => {
             queuedScan = 0;
-            mount(); applyAll(true, false);
+            mount(); applyAll(true, false); mountHomework();
             if (settings.mediaFrames) scanMediaFrames();
             if (settings.codeStyle) markCodeBlocks();
             applyLayoutMode(); applyStickyFooter();
@@ -1951,7 +2025,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         if (queuedRestore) return;
         queuedRestore = setTimeout(() => {
             queuedRestore = 0;
-            mount(); applyAll(true, false); applyStickyFooter();
+            mount(); applyAll(true, false); applyStickyFooter(); mountHomework();
         }, 0);
     }
     new MutationObserver(records=>{

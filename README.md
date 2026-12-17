@@ -3,7 +3,7 @@
 一个 Hydro 站点的篡改猴（Tampermonkey / Violentmonkey / Userscripts）美化脚本。
 
 - 站点：`https://zsoj.gbfish.cn/`、`http://zsoj-minxi.cc.cd/`、内网镜像 `http://10.3.44.224/`（含带端口的写法，如 `http://10.3.44.224:8080/`），以及脚本头部 `@match` 里的其它 Hydro 站点
-- 当前版本：**v1.15.11**
+- 当前版本：**v1.15.12**
 - 脚本文件：`Hydro-UI-Beautifier.user.js`
 - 历史版本：`versions/Hydro-UI-Beautifier-<版本号>.user.js`
 
@@ -28,6 +28,13 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 - 或者直接打开上面的地址，脚本管理器会自动弹出安装页。
 
 首次本地安装的话，打开 `Hydro-UI-Beautifier.user.js` 把内容复制进「新建脚本」也可以，但那样脚本管理器不认识更新源，只能依赖脚本内置的更新检测（见下）。
+
+## v1.15.12 更新内容
+
+- 适配站点 `ac-fold` 原生折叠框的圆角与透明背景，保留展开、收起与内容交互。
+- 作业列表新增“所有 / 我创建（共享） / 管理员创建”分类；共享练习为公开清单，和 Hydro 原生作业分开，不具备原生作业的截止、评测统计与权限管理。站点的搜索与日历仍只作用于管理员原生作业。
+- 新建共享练习通过 GitHub 编辑并提交 [`homework/assignments.json`](homework/assignments.json)，普通用户须通过 fork/PR，合并到 main 后显示；清单对所有人相同，“我创建”并不验证创建者或区分账号。格式见 [说明](homework/README.md)。
+- 每次加载共享清单先通过 GitHub API 检查仓库名和所有者为 `lscminxi`，数据作为纯文本渲染，不执行远程代码；这不是提交者身份签名验证。网络或 API 限流失败时可重新切换分类重试。
 
 ## v1.15.11 更新内容
 
