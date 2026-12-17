@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.12
+// @version      1.15.13
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.12';
+    const VERSION = '1.15.13';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -914,6 +914,12 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
 .typo details.ac-fold{border-radius:var(--hb-global-radius,16px)!important;background:var(--hb-global-bg,rgba(29,32,45,.2))!important;overflow:hidden!important;border:1px solid var(--hb-global-border,rgba(255,255,255,.12))!important}
 .typo details.ac-fold>summary{background:transparent!important;border-radius:inherit}
 .typo details.ac-fold>.ac-fold-body{background:transparent!important}
+#hb170-homework-draft{padding:.75em 1em;border-top:1px solid var(--hb-global-border);overflow-wrap:anywhere}
+#hb170-homework-draft label{display:block;margin:.5em 0}
+#hb170-homework-draft :is(input,textarea){box-sizing:border-box;width:100%;max-width:100%}
+#hb170-homework-draft textarea{min-height:5em}
+.hb170-add-problem{margin-inline-start:.5em;white-space:nowrap}
+#hb170-bank-draft{padding:.75em 1em;display:flex;gap:.75em;align-items:center;flex-wrap:wrap}
 #hb170-homework-controls{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;padding:.75em 1em}
 #hb170-homework-controls button,#hb170-homework-controls select{max-width:100%}
 #hb170-homework-custom{padding:1em}
@@ -1790,6 +1796,84 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     const HOMEWORK_REPO = 'lscminxi/hydro-better';
     const HOMEWORK_API = 'https://api.github.com/repos/' + HOMEWORK_REPO;
     const HOMEWORK_EDIT = 'https://github.com/' + HOMEWORK_REPO + '/edit/main/homework/assignments.json';
+    // 草稿只存当前站点，既不使用 GitHub 凭据，也不自动修改远端文件。
+    const DRAFT_KEY = 'hydro_beautifier_homework_draft_v1';
+    const validProblemId = id => typeof id === 'string' && /^[A-Za-z0-9_.-]{1,80}$/.test(id) && id!=='.' && id!=='..';
+    function readHomeworkDraft() {
+        try {
+            const data=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');
+            const seen=new Set();
+            const problems=(Array.isArray(data.problems)?data.problems:[]).filter(p=>{
+                if(!p || !validProblemId(p.id) || typeof p.title!=='string' || p.title.length>120 || seen.has(p.id))return false;
+                seen.add(p.id);return true;
+            }).slice(0,100).map(p=>({id:p.id,title:p.title}));
+            return {title:typeof data.title==='string'?data.title.slice(0,120):'', description:typeof data.description==='string'?data.description.slice(0,5000):'', problems};
+        }catch{return {title:'',description:'',problems:[]};}
+    }
+    function writeHomeworkDraft(draft) {
+        try { localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));return true; }
+        catch { toast('保存失败，请检查浏览器存储空间或权限');return false; }
+    }
+    function mountProblemDraft() {
+        if(document.documentElement.getAttribute('data-page')!=='problem_main')return;
+        const fragment=document.querySelector('[data-fragment-id="problem_list"]');
+        if(!fragment)return;
+        let bar=document.getElementById('hb170-bank-draft');
+        if(!bar || !bar.isConnected){
+            bar=document.createElement('div');bar.id='hb170-bank-draft';
+            const count=document.createElement('span');count.className='hb170-draft-count';
+            const link=document.createElement('a');link.href='/homework';link.className='button compact';link.textContent='前往作业页生成源码';
+            bar.append(count,link);fragment.before(bar);
+        }
+        const refresh=()=>{
+            const ids=new Set(readHomeworkDraft().problems.map(p=>p.id));
+            bar.querySelector('.hb170-draft-count').textContent=`练习草稿已选 ${ids.size}/100 题`;
+            for(const b of document.querySelectorAll('.hb170-add-problem')){const selected=ids.has(b.dataset.id);b.textContent=selected?'移出草稿':'加入草稿';b.setAttribute('aria-pressed',String(selected));}
+        };
+        for(const row of fragment.querySelectorAll('tbody tr[data-pid]')){
+            const cell=row.querySelector('.col--name');if(!cell || cell.querySelector('.hb170-add-problem'))continue;
+            const link=cell.querySelector('a[href]');
+            let id=row.getAttribute('data-pid')||'';
+            try { const u=new URL(link?.href||'',location.href); const m=u.origin===location.origin && u.pathname.match(/\/p\/([^/]+)\/?$/); if(m)id=decodeURIComponent(m[1]); }catch{}
+            if(!validProblemId(id))continue;
+            const title=(link?.textContent||id).trim().slice(0,120)||id;
+            const button=document.createElement('button');button.type='button';button.className='button compact hb170-add-problem';button.dataset.id=id;button.setAttribute('aria-label',`将 ${title} 加入或移出练习草稿`);
+            button.addEventListener('click',()=>{
+                const draft=readHomeworkDraft(),index=draft.problems.findIndex(p=>p.id===id);
+                if(index>=0)draft.problems.splice(index,1);else if(draft.problems.length>=100){toast('草稿最多 100 道题');return;}else draft.problems.push({id,title});
+                if(writeHomeworkDraft(draft))refresh();
+            });cell.append(button);
+        }
+        refresh();
+    }
+    function makeHomeworkGenerator() {
+        const details=document.createElement('details');details.id='hb170-homework-draft';
+        const summary=document.createElement('summary');summary.textContent='生成共享练习源码';details.append(summary);
+        const hint=document.createElement('p');hint.textContent='先在题库点击“加入草稿”。生成的是单个 JSON 作业对象，请复制并粘贴到 GitHub 的 assignments 数组中；提交并合并后才会公开显示。';details.append(hint);
+        const draft=readHomeworkDraft();
+        function field(labelText,tag,value,max){const label=document.createElement('label');label.textContent=labelText;const input=document.createElement(tag);input.value=value;input.maxLength=max;label.append(input);details.append(label);return input;}
+        const title=field('作业名称','input',draft.title,120),description=field('说明','textarea',draft.description,5000);
+        const count=document.createElement('p');details.append(count);
+        const list=document.createElement('ol');details.append(list);
+        const output=document.createElement('textarea');output.readOnly=true;output.setAttribute('aria-label','生成的作业 JSON 源码');output.hidden=true;
+        const generate=document.createElement('button');generate.type='button';generate.className='button compact';generate.textContent='生成源码';
+        const copy=document.createElement('button');copy.type='button';copy.className='button compact';copy.textContent='复制源码';copy.hidden=true;
+        const clear=document.createElement('button');clear.type='button';clear.className='button compact';clear.textContent='清空已选题目';
+        const status=document.createElement('p');status.setAttribute('aria-live','polite');
+        details.append(generate,copy,clear,output,status);
+        function saveFields(){const data=readHomeworkDraft();data.title=title.value;data.description=description.value;return writeHomeworkDraft(data);}
+        function invalidate(){output.hidden=true;copy.hidden=true;output.value='';status.textContent='';}
+        title.addEventListener('input',()=>{saveFields();invalidate();});description.addEventListener('input',()=>{saveFields();invalidate();});
+        function render(){
+            const data=readHomeworkDraft();count.textContent=`已选 ${data.problems.length}/100 题`;list.replaceChildren();
+            for(const p of data.problems){const li=document.createElement('li');li.append(document.createTextNode(`${p.id} · ${p.title} `));const del=document.createElement('button');del.type='button';del.className='button compact';del.textContent='移除';del.setAttribute('aria-label',`移除 ${p.id}`);del.addEventListener('click',()=>{const d=readHomeworkDraft();d.problems=d.problems.filter(x=>x.id!==p.id);if(writeHomeworkDraft(d)){invalidate();render();}});li.append(del);list.append(li);}
+        }
+        details.addEventListener('toggle',()=>{if(details.open){invalidate();render();}});
+        clear.addEventListener('click',()=>{if(!confirm('确定清空草稿中的所有题目？'))return;const d=readHomeworkDraft();d.problems=[];if(writeHomeworkDraft(d)){invalidate();render();}});
+        generate.addEventListener('click',()=>{if(!saveFields())return;const d=readHomeworkDraft();if(!d.title.trim()){status.textContent='请填写作业名称。';return;}if(!d.problems.length){status.textContent='请先在题库添加题目。';return;}output.value=JSON.stringify(d,null,2);output.hidden=false;copy.hidden=false;status.textContent='已生成单个作业对象；请复制后粘贴到 assignments 数组中。';});
+        copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制，请粘贴到 GitHub。';}catch{output.focus();output.select();status.textContent='自动复制不可用，请手动复制选中的源码。';}});
+        render();return details;
+    }
     let homeworkSection = null;
     function mountHomework() {
         if (!document.documentElement.classList.contains('page--homework_main')) return;
@@ -1809,6 +1893,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         const info = document.createElement('small'); info.textContent = '共享公开清单，非账号私有；通过 GitHub 编辑并提交，合并后显示。';
         const guide = document.createElement('a'); guide.href = 'https://github.com/' + HOMEWORK_REPO + '/blob/main/homework/README.md'; guide.target = '_blank'; guide.rel = 'noopener noreferrer'; guide.textContent = '格式说明';
         controls.append(label,create,guide,info); section.insertBefore(controls,body);
+        controls.after(makeHomeworkGenerator());
         const custom = document.createElement('div'); custom.id = 'hb170-homework-custom'; body.after(custom);
         let loaded = false, pending = false;
         const message = text => { custom.replaceChildren(); const p=document.createElement('p');p.textContent=text;custom.append(p); };
@@ -1972,7 +2057,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         launch();
     }
     startWhenBodyReady(() => {
-    mount(); applyStickyFooter(); mountHomework(); syncUI(); refreshBaseFontSize(); applyAll();
+    mount(); applyStickyFooter(); mountHomework(); mountProblemDraft(); syncUI(); refreshBaseFontSize(); applyAll();
     // 自动更新：启动后先渲染页面，再检查（不阻塞首屏）。
     paintUpdateStatus();
     setTimeout(showReleaseNotes, 600);
@@ -1980,7 +2065,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     if (document.readyState !== 'complete') window.addEventListener('load', () => setTimeout(() => { checkUpdate(false, true); }, 800), { once: true });
     window.addEventListener('resize',()=>{refreshBaseFontSize();applyStickyFooter();refreshProblemNavigation();});
     // 合并相关变动，避免每次文本、编辑器或消息更新都触发全页扫描。
-    const ownUI = '#hb170-panel,#hb170-trigger,#hb170-background,#hb170-toast,.hb170-media-frame,#hb170-homework-controls,#hb170-homework-custom';
+    const ownUI = '#hb170-panel,#hb170-trigger,#hb170-background,#hb170-toast,.hb170-media-frame,#hb170-homework-controls,#hb170-homework-custom,#hb170-homework-draft,#hb170-bank-draft,.hb170-add-problem';
     const scanSelector = '.main,#panel,.section,.card,.ui.segment,.panel,.ac-card,#academic-root,.academic-root,.section__table-container,.section__table,table.data-table,.record-scroll,.row,.footer,footer,#footer,.page-footer,.footer-container,.nav__item,.ac-board-link,.contest-problems,pre,img,picture,video,iframe,object,embed,.md-editor,.md-editor-preview,.typo,p';
     let queuedScan = 0;
     function relevantNode(node) {
@@ -1991,6 +2076,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         if (queuedScan) return;
         const needed = records.some(r => {
             if (r.target.closest?.(ownUI + ',' + EXCLUDED_SURFACE)) return false;
+            if (r.target.closest?.('[data-fragment-id=problem_list]') && (r.addedNodes.length || r.removedNodes.length)) return true;
             for (const node of r.addedNodes) if (relevantNode(node)) return true;
             for (const node of r.removedNodes) if (relevantNode(node)) return true;
             return false;
@@ -1998,7 +2084,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         if (!needed) return;
         queuedScan = setTimeout(() => {
             queuedScan = 0;
-            mount(); applyAll(true, false); mountHomework();
+            mount(); applyAll(true, false); mountHomework(); mountProblemDraft();
             if (settings.mediaFrames) scanMediaFrames();
             if (settings.codeStyle) markCodeBlocks();
             applyLayoutMode(); applyStickyFooter();
@@ -2025,7 +2111,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         if (queuedRestore) return;
         queuedRestore = setTimeout(() => {
             queuedRestore = 0;
-            mount(); applyAll(true, false); applyStickyFooter(); mountHomework();
+            mount(); applyAll(true, false); applyStickyFooter(); mountHomework(); mountProblemDraft();
         }, 0);
     }
     new MutationObserver(records=>{
