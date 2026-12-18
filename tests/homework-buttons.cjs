@@ -1,0 +1,11 @@
+const {JSDOM}=require('jsdom'),fs=require('node:fs'),assert=require('node:assert/strict');
+const code=fs.readFileSync('Hydro-UI-Beautifier.user.js','utf8');
+const sleep=()=>new Promise(r=>setTimeout(r,500));
+function setup(html,url){const dom=new JSDOM(html,{url,runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;w.matchMedia=()=>({matches:false,addEventListener(){}});w.ResizeObserver=class{observe(){}unobserve(){}};w.GM_xmlhttpRequest=()=>{};w.eval(code);return dom;}
+function check(w,el){assert(el);const s=w.getComputedStyle(el);assert(['inline-flex','flex'].includes(s.display));assert.equal(s.alignItems,'center');assert.equal(s.justifyContent,'center');assert.equal(s.textAlign,'center');assert.equal(s.height,'auto');assert(['1.4','22.4px'].includes(s.lineHeight));}
+(async()=>{
+ let dom=setup('<html class="page--homework_main"><body><div class="main"><div class="section"><div class="section__header"><form name="filter-form"></form></div><div class="section__body"></div></div></div></body></html>','http://10.3.44.224/homework');let w=dom.window,d=w.document;await sleep();
+ const pane=d.querySelector('#hb170-homework-draft');check(w,d.querySelector('#hb170-homework-controls a.button'));check(w,[...pane.querySelectorAll('button')].find(b=>b.textContent==='添加题目'));check(w,pane.querySelector('.hb170-generate'));
+ const copy=[...pane.querySelectorAll('button')].find(b=>b.textContent==='复制源码');assert.equal(w.getComputedStyle(copy).display,'none');const id=pane.querySelector('[aria-label="题目题号"]');id.value='P1000';[...pane.querySelectorAll('button')].find(b=>b.textContent==='添加题目').click();check(w,[...pane.querySelectorAll('button')].find(b=>b.textContent==='移除'));w.close();
+ dom=setup('<html data-page="problem_main"><body><div class="main"><div data-fragment-id="problem_list"><table><tbody><tr data-pid="P1"><td class="col--name"><a href="/p/P1">题目</a></td></tr></tbody></table></div></div></body></html>','http://10.3.44.224/problem');w=dom.window;d=w.document;await sleep();check(w,d.querySelector('.hb170-add-problem'));check(w,d.querySelector('#hb170-bank-draft a'));w.close();console.log('PASS: added buttons centered; hidden copy stays hidden');
+})().catch(e=>{console.error(e);process.exit(1)});

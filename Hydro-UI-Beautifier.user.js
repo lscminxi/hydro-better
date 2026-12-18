@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.14
+// @version      1.15.15
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.14';
+    const VERSION = '1.15.15';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -922,9 +922,17 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
   box-sizing:border-box;max-width:100%;border:1px solid var(--hb-global-border)!important;border-radius:clamp(4px,var(--hb-global-radius,16px),12px)!important;background:var(--hb-global-bg,rgba(29,32,45,.2))!important;color:var(--hb-text,#f0f0f5)!important;box-shadow:none!important
 }
 #hb170-homework-draft :is(input,textarea){width:100%;padding:.65rem .8rem;line-height:1.5}
-#hb170-homework-draft :is(button),#hb170-homework-controls a.button,#hb170-bank-draft a.button,.hb170-add-problem,#hb170-homework-custom button{padding:.5rem .85rem;cursor:pointer}
+/* Hydro 按钮可能带固定行高或高度；仅在脚本新增的按钮上统一双轴居中。 */
+#hb170-homework-draft button,#hb170-homework-controls a.button,#hb170-bank-draft a.button,.hb170-add-problem,#hb170-homework-custom button,#hb170-release-notes button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+  box-sizing:border-box;height:auto!important;min-height:2.75rem;line-height:1.4!important;vertical-align:middle;
+  padding:.5rem .85rem;cursor:pointer
+}
 #hb170-homework-draft :is(button,input,textarea):focus-visible,#hb170-homework-controls :is(a,select):focus-visible,.hb170-add-problem:focus-visible{outline:2px solid var(--hb-accent);outline-offset:2px}
 #hb170-homework-draft{box-sizing:border-box;margin:.25rem 1rem 1rem;padding:1rem;border:1px solid var(--hb-global-border);border-radius:var(--hb-global-radius,16px);background:var(--hb-global-bg,rgba(29,32,45,.2));-webkit-backdrop-filter:blur(var(--hb-global-blur,0px));backdrop-filter:blur(var(--hb-global-blur,0px));color:var(--hb-text);overflow-wrap:anywhere}
+#hb170-homework-draft .hb170-homework-guide{margin:.75rem 0;padding:.75rem;border:1px solid var(--hb-global-border);border-radius:var(--hb-global-radius,16px);background:var(--hb-panel-fill,rgba(255,255,255,.06))}
+#hb170-homework-draft .hb170-homework-guide summary{cursor:pointer;font-weight:650}
+#hb170-homework-draft .hb170-homework-guide p{margin:.55rem 0;line-height:1.6}
 #hb170-homework-draft>summary{cursor:pointer;font-weight:700;font-size:1.05em;line-height:1.5}
 #hb170-homework-draft>p{color:var(--hb-panel-muted);line-height:1.6;margin:.75rem 0}
 #hb170-homework-draft label{display:block;margin:.8rem 0;color:var(--hb-text);font-weight:600}
@@ -959,7 +967,7 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
 #hb170-release-notes::backdrop{background:#0007}
 #hb170-release-notes h2{font-size:20px;color:inherit;margin:0 0 12px}
 #hb170-release-notes li{margin:.5em 0;overflow-wrap:anywhere}
-#hb170-release-notes button{padding:8px 18px;border:0;border-radius:8px;background:var(--hb-accent);color:var(--hb-panel-control-text);cursor:pointer}
+#hb170-release-notes button{border:0;border-radius:8px;background:var(--hb-accent);color:var(--hb-panel-control-text);cursor:pointer}
 /* 将 Hydro 原有选中线和学术页面选中线统一成强调色。 */
 #menu.nav{--hn-active:var(--hb-accent)!important}
 #menu.nav .nav__item.nav--active{border-color:var(--hb-accent)!important}
@@ -1869,6 +1877,16 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         const details=document.createElement('details');details.id='hb170-homework-draft';
         const summary=document.createElement('summary');summary.textContent='生成共享练习源码';details.append(summary);
         const hint=document.createElement('p');hint.textContent='输入题号添加，也可以在题库点击“加入草稿”。生成的是单个 JSON 作业对象，请复制并粘贴到 GitHub 的 assignments 数组中；提交并合并后才会公开显示。';details.append(hint);
+        const guideBox=document.createElement('details');guideBox.className='hb170-homework-guide';
+        const guideTitle=document.createElement('summary');guideTitle.textContent='作业生成与 GitHub 提交步骤';guideBox.append(guideTitle);
+        for(const step of [
+            '1. 填写作业名称和说明，输入题号并点击“添加题目”（也可以在题库加入草稿）。',
+            '2. 点击“生成源码”并复制；生成的是一个作业对象，不是整个文件。',
+            '3. 登录 GitHub，点击页面上的“新建共享练习（GitHub）”，在 assignments 数组中粘贴对象；保留已有内容，多个对象之间用英文逗号分隔，最后一个后面不要加逗号。',
+            '4. 点击 Commit changes… 提交。有仓库写权限可直接提交 main 或合并 PR；无写权限需按提示 fork 并创建 PR，等待维护者合并到 main。',
+            '5. 合并后刷新作业页，在“所有”或“我创建（共享）”查看。清单公开，不是原生作业；请勿提交私人信息。'
+        ]){const p=document.createElement('p');p.textContent=step;guideBox.append(p);}
+        const fullGuide=document.createElement('a');fullGuide.href='https://github.com/'+HOMEWORK_REPO+'/blob/main/homework/README.md';fullGuide.target='_blank';fullGuide.rel='noopener noreferrer';fullGuide.textContent='查看详细教程和 JSON 示例';guideBox.append(fullGuide);details.append(guideBox);
         const draft=readHomeworkDraft();
         function field(labelText,tag,value,max){const label=document.createElement('label');label.textContent=labelText;const input=document.createElement(tag);input.value=value;input.maxLength=max;label.append(input);details.append(label);return input;}
         const title=field('作业名称','input',draft.title,120),description=field('说明','textarea',draft.description,5000);
@@ -1902,7 +1920,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         }
         add.addEventListener('click',addManual);
         idInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addManual();}});
-        details.addEventListener('toggle',()=>{if(details.open){invalidate();render();}});
+        details.addEventListener('toggle',e=>{if(e.target===details && details.open){invalidate();render();}});
         clear.addEventListener('click',()=>{if(!confirm('确定清空草稿中的所有题目？'))return;const d=readHomeworkDraft();d.problems=[];if(writeHomeworkDraft(d)){invalidate();render();}});
         generate.addEventListener('click',()=>{if(!saveFields())return;const d=readHomeworkDraft();if(!d.title.trim()){status.textContent='请填写作业名称。';return;}if(!d.problems.length){status.textContent='请先在题库添加题目。';return;}output.value=JSON.stringify(d,null,2);output.hidden=false;copy.hidden=false;status.textContent='已生成单个作业对象；请复制后粘贴到 assignments 数组中。';});
         copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制，请粘贴到 GitHub。';}catch{output.focus();output.select();status.textContent='自动复制不可用，请手动复制选中的源码。';}});
@@ -1925,7 +1943,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         label.append(select);
         const create = document.createElement('a'); create.className = 'button compact'; create.href = HOMEWORK_EDIT; create.target = '_blank'; create.rel = 'noopener noreferrer'; create.textContent = '新建共享练习（GitHub）';
         const info = document.createElement('small'); info.textContent = '共享公开清单，非账号私有；通过 GitHub 编辑并提交，合并后显示。';
-        const guide = document.createElement('a'); guide.href = 'https://github.com/' + HOMEWORK_REPO + '/blob/main/homework/README.md'; guide.target = '_blank'; guide.rel = 'noopener noreferrer'; guide.textContent = '格式说明';
+        const guide = document.createElement('a'); guide.href = 'https://github.com/' + HOMEWORK_REPO + '/blob/main/homework/README.md'; guide.target = '_blank'; guide.rel = 'noopener noreferrer'; guide.textContent = '创建及 GitHub 提交教程';
         controls.append(label,create,guide,info); section.insertBefore(controls,body);
         controls.after(makeHomeworkGenerator());
         const custom = document.createElement('div'); custom.id = 'hb170-homework-custom'; body.after(custom);
