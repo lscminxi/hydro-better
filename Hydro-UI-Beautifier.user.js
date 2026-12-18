@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.15
+// @version      1.15.16
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.15';
+    const VERSION = '1.15.16';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -949,10 +949,17 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
 #hb170-homework-draft>.hb170-draft-actions .hb170-generate{background:var(--hb-accent)!important;color:var(--hb-panel-control-text,#fff)!important;border-color:transparent!important}
 #hb170-homework-draft textarea[hidden],#hb170-homework-draft button[hidden],#hb170-homework-custom[hidden],.hb170-homework-hidden{display:none!important}
 .hb170-add-problem{margin-inline-start:.5em;white-space:nowrap}
+html[data-page="problem_main"] body:not(.edit-mode) .hb170-add-problem{display:none!important}
 .hb170-add-problem[aria-pressed="true"]{border-color:var(--hb-accent)!important}
 #hb170-homework-custom{padding:1em}
 #hb170-homework-custom .homework__item{list-style:none}
 #hb170-homework-custom p{white-space:pre-wrap;overflow-wrap:anywhere}
+#hb170-homework-custom .hb170-shared-homework-detail{margin-top:.5rem}
+#hb170-homework-custom .hb170-shared-homework-detail .section{margin-bottom:1rem}
+#hb170-homework-custom .hb170-shared-homework-detail .hb170-table-wrap{overflow-x:auto}
+#hb170-homework-custom .hb170-shared-homework-detail .hb170-shared-empty{padding:1rem}
+#hb170-homework-custom .hb170-shared-note{color:var(--hb-panel-muted);font-size:.9em;line-height:1.6}
+
 /* 浏览器原生 details/summary：键盘可操作，折叠状态不受重扫影响。 */
 .hb170-fold{--hb-fold-accent:#69b7ff;margin:1rem 0;border:1px solid var(--hb-panel-line);border-inline-start:3px solid var(--hb-fold-accent);border-radius:var(--hb-global-radius);background:var(--hb-global-bg);color:var(--hb-text);overflow:hidden}
 .hb170-fold[data-kind=success]{--hb-fold-accent:#51c98d}
@@ -1854,8 +1861,13 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         }
         const refresh=()=>{
             const ids=new Set(readHomeworkDraft().problems.map(p=>p.id));
-            bar.querySelector('.hb170-draft-count').textContent=`练习草稿已选 ${ids.size}/100 题`;
-            for(const b of document.querySelectorAll('.hb170-add-problem')){const selected=ids.has(b.dataset.id);b.textContent=selected?'移出草稿':'加入草稿';b.setAttribute('aria-pressed',String(selected));}
+            const counter=bar.querySelector('.hb170-draft-count'), countText=`练习草稿已选 ${ids.size}/100 题`;
+            if(counter.textContent!==countText)counter.textContent=countText;
+            for(const b of fragment.querySelectorAll('.hb170-add-problem')){
+                const selected=ids.has(b.dataset.id), text=selected?'移出草稿':'加入草稿', pressed=String(selected);
+                if(b.textContent!==text)b.textContent=text;
+                if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed);
+            }
         };
         for(const row of fragment.querySelectorAll('tbody tr[data-pid]')){
             const cell=row.querySelector('.col--name');if(!cell || cell.querySelector('.hb170-add-problem'))continue;
@@ -1876,16 +1888,21 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     function makeHomeworkGenerator() {
         const details=document.createElement('details');details.id='hb170-homework-draft';
         const summary=document.createElement('summary');summary.textContent='生成共享练习源码';details.append(summary);
-        const hint=document.createElement('p');hint.textContent='输入题号添加，也可以在题库点击“加入草稿”。生成的是单个 JSON 作业对象，请复制并粘贴到 GitHub 的 assignments 数组中；提交并合并后才会公开显示。';details.append(hint);
+        const hint=document.createElement('p');hint.textContent='输入题号添加，也可以在题库编辑模式点击“加入草稿”。生成的是单个 JSON 作业对象，请复制并粘贴到 GitHub 的 assignments 数组中；提交并合并后才会公开显示。';details.append(hint);
         const guideBox=document.createElement('details');guideBox.className='hb170-homework-guide';
         const guideTitle=document.createElement('summary');guideTitle.textContent='作业生成与 GitHub 提交步骤';guideBox.append(guideTitle);
         for(const step of [
-            '1. 填写作业名称和说明，输入题号并点击“添加题目”（也可以在题库加入草稿）。',
-            '2. 点击“生成源码”并复制；生成的是一个作业对象，不是整个文件。',
+            '1. 填写作业名称和说明，输入题号并点击“添加题目”（也可以在题库进入编辑模式加入草稿）。',
+            '2. 填写名称并添加题目后，当前源码会自动显示，可一键复制；生成的是一个作业对象，不是整个文件。',
             '3. 登录 GitHub，点击页面上的“新建共享练习（GitHub）”，在 assignments 数组中粘贴对象；保留已有内容，多个对象之间用英文逗号分隔，最后一个后面不要加逗号。',
             '4. 点击 Commit changes… 提交。有仓库写权限可直接提交 main 或合并 PR；无写权限需按提示 fork 并创建 PR，等待维护者合并到 main。',
             '5. 合并后刷新作业页，在“所有”或“我创建（共享）”查看。清单公开，不是原生作业；请勿提交私人信息。'
         ]){const p=document.createElement('p');p.textContent=step;guideBox.append(p);}
+        const exampleLabel=document.createElement('p');exampleLabel.textContent='可复制的作业对象示例（替换为自己的内容）：';guideBox.append(exampleLabel);
+        const example=document.createElement('textarea');example.readOnly=true;example.setAttribute('aria-label','作业对象示例源码');example.value=JSON.stringify({title:'示例作业',description:'完成以下题目',problems:[{id:'P1000',title:''}]},null,2);guideBox.append(example);
+        const copyExample=document.createElement('button');copyExample.type='button';copyExample.className='button compact';copyExample.textContent='复制示例源码';guideBox.append(copyExample);
+        const exampleStatus=document.createElement('p');exampleStatus.setAttribute('aria-live','polite');guideBox.append(exampleStatus);
+        copyExample.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(example.value);exampleStatus.textContent='示例已复制，请替换为自己的作业内容。';}catch{example.focus();example.select();exampleStatus.textContent='自动复制不可用，请手动复制选中的示例。';}});
         const fullGuide=document.createElement('a');fullGuide.href='https://github.com/'+HOMEWORK_REPO+'/blob/main/homework/README.md';fullGuide.target='_blank';fullGuide.rel='noopener noreferrer';fullGuide.textContent='查看详细教程和 JSON 示例';guideBox.append(fullGuide);details.append(guideBox);
         const draft=readHomeworkDraft();
         function field(labelText,tag,value,max){const label=document.createElement('label');label.textContent=labelText;const input=document.createElement(tag);input.value=value;input.maxLength=max;label.append(input);details.append(label);return input;}
@@ -1903,7 +1920,10 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         const status=document.createElement('p');status.setAttribute('aria-live','polite');
         const actions=document.createElement('div');actions.className='hb170-draft-actions';actions.append(generate,copy,clear);details.append(actions,output,status);
         function saveFields(){const data=readHomeworkDraft();data.title=title.value;data.description=description.value;return writeHomeworkDraft(data);}
-        function invalidate(){output.hidden=true;copy.hidden=true;output.value='';status.textContent='';}
+        function invalidate(){
+            const d=readHomeworkDraft(),ready=!!d.title.trim() && d.problems.length>0;
+            output.value=ready?JSON.stringify(d,null,2):'';output.hidden=!ready;copy.hidden=!ready;status.textContent='';
+        }
         title.addEventListener('input',()=>{saveFields();invalidate();});description.addEventListener('input',()=>{saveFields();invalidate();});
         function render(){
             const data=readHomeworkDraft();count.textContent=`已选 ${data.problems.length}/100 题`;list.replaceChildren();
@@ -1922,9 +1942,9 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         idInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addManual();}});
         details.addEventListener('toggle',e=>{if(e.target===details && details.open){invalidate();render();}});
         clear.addEventListener('click',()=>{if(!confirm('确定清空草稿中的所有题目？'))return;const d=readHomeworkDraft();d.problems=[];if(writeHomeworkDraft(d)){invalidate();render();}});
-        generate.addEventListener('click',()=>{if(!saveFields())return;const d=readHomeworkDraft();if(!d.title.trim()){status.textContent='请填写作业名称。';return;}if(!d.problems.length){status.textContent='请先在题库添加题目。';return;}output.value=JSON.stringify(d,null,2);output.hidden=false;copy.hidden=false;status.textContent='已生成单个作业对象；请复制后粘贴到 assignments 数组中。';});
+        generate.addEventListener('click',()=>{if(!saveFields())return;const d=readHomeworkDraft();if(!d.title.trim()){status.textContent='请填写作业名称。';return;}if(!d.problems.length){status.textContent='请先输入题号添加题目，或在题库编辑模式添加。';return;}output.value=JSON.stringify(d,null,2);output.hidden=false;copy.hidden=false;status.textContent='已生成单个作业对象；请复制后粘贴到 assignments 数组中。';});
         copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制，请粘贴到 GitHub。';}catch{output.focus();output.select();status.textContent='自动复制不可用，请手动复制选中的源码。';}});
-        render();return details;
+        render();invalidate();return details;
     }
     let homeworkSection = null;
     function mountHomework() {
@@ -1949,13 +1969,40 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         const custom = document.createElement('div'); custom.id = 'hb170-homework-custom'; body.after(custom);
         let loaded = false, pending = false;
         const message = text => { custom.replaceChildren(); const p=document.createElement('p');p.textContent=text;custom.append(p); };
+        const generator=section.querySelector('#hb170-homework-draft');
         const openItem = (item) => {
             custom.replaceChildren();
-            const back=document.createElement('button');back.type='button';back.className='button compact';back.textContent='返回作业列表';back.addEventListener('click',render);custom.append(back);
-            const heading=document.createElement('h2');heading.textContent=item.title;custom.append(heading);
-            const description=document.createElement('p');description.textContent=item.description;custom.append(description);
-            const list=document.createElement('ol');list.className='section__list';
-            for(const problem of item.problems){const li=document.createElement('li');li.className='section__list__item';const a=document.createElement('a');a.href='/p/'+encodeURIComponent(problem.id);a.textContent=problem.title || problem.id;li.append(a);list.append(li);}custom.append(list);
+            // 同一列表容器内展示详情，保持原生列表节点和筛选状态；返回时不需要重新加载。
+            body.classList.add('hb170-homework-hidden');controls.classList.add('hb170-homework-hidden');generator?.classList.add('hb170-homework-hidden');
+            const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
+            const row=el('div','row hb170-shared-homework-detail');
+            const main=el('div','medium-9 columns');
+            const intro=el('div','section'),introHead=el('div','section__header'),introTitle=el('h1','section__title','作业介绍');
+            introHead.append(introTitle);const introBody=el('div','section__body typo richmedia');
+            introBody.append(el('h2','',item.title),el('p','',item.description || '暂无作业说明。'));
+            intro.append(introHead,introBody);
+            const problems=el('div','section'),problemHead=el('div','section__header');problemHead.append(el('h1','section__title','题目'));
+            const problemBody=el('div','section__body no-padding hb170-table-wrap');
+            const table=el('table','data-table'),thead=el('thead'),headRow=el('tr');headRow.append(el('th','col--problem','题目'));thead.append(headRow);table.append(thead);
+            const tbody=el('tbody');
+            for(const problem of item.problems){
+                const tr=el('tr'),td=el('td','col--problem col--problem-name'),a=el('a','');a.href='/p/'+encodeURIComponent(problem.id);
+                const id=el('b','',problem.id);a.append(id);if(problem.title && problem.title!==problem.id)a.append(document.createTextNode('  '+problem.title));
+                td.append(a);tr.append(td);tbody.append(tr);
+            }
+            table.append(tbody);problemBody.append(table);if(!item.problems.length)problemBody.append(el('p','hb170-shared-empty','暂无题目。'));
+            problems.append(problemHead,problemBody);main.append(intro,problems);
+            const sideColumn=el('div','medium-3 columns'),side=el('div','section side'),sideHeader=el('div','section__header');sideHeader.append(el('h1','section__title',item.title));
+            const menu=el('ol','menu'),menuItem=el('li','menu__item'),back=el('button','menu__link','返回作业列表');back.type='button';
+            back.addEventListener('click',()=>{
+                controls.classList.remove('hb170-homework-hidden');generator?.classList.remove('hb170-homework-hidden');body.classList.toggle('hb170-homework-hidden',select.value==='mine');render();custom.querySelector('button')?.focus();
+            });
+            menuItem.append(back);menu.append(menuItem);
+            const info=el('div','section__body typo'),dl=el('dl','large horizontal');dl.append(el('dt','','类型'),el('dd','','共享练习'),el('dt','','题目'),el('dd','',String(item.problems.length)));
+            info.append(dl,el('p','hb170-shared-note','此清单并非 Hydro 原生作业，不提供领取、提交状态或成绩统计。'));
+            side.append(sideHeader,menu,info);sideColumn.append(side);row.append(main,sideColumn);custom.append(row);
+            // 立即继承用户选择的玻璃卡片样式；后续正常设置重扫仍可更新。
+            setCardStyle(intro,'native');setCardStyle(problems,'table');setCardStyle(side,'side');
         };
         let items=[];
         const render = () => {
@@ -2128,7 +2175,11 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         if (queuedScan) return;
         const needed = records.some(r => {
             if (r.target.closest?.(ownUI + ',' + EXCLUDED_SURFACE)) return false;
-            if (r.target.closest?.('[data-fragment-id=problem_list]') && (r.addedNodes.length || r.removedNodes.length)) return true;
+            // 只响应站点对题目行的结构更新，不把自己添加/更新按钮当成新列表，避免自激重扫。
+            if (r.target.closest?.('[data-fragment-id=problem_list]')) {
+                const nodes=[...r.addedNodes,...r.removedNodes].filter(node=>node.nodeType===1 && !node.matches(ownUI) && !node.closest(ownUI));
+                if (nodes.some(node=>node.matches('tr[data-pid],tbody,table,.col--name') || node.querySelector('tr[data-pid],tbody,table,.col--name')) || (r.target.closest?.('tr[data-pid] .col--name') && nodes.length)) return true;
+            }
             for (const node of r.addedNodes) if (relevantNode(node)) return true;
             for (const node of r.removedNodes) if (relevantNode(node)) return true;
             return false;

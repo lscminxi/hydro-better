@@ -1,0 +1,9 @@
+const {JSDOM}=require('jsdom'),fs=require('node:fs'),assert=require('node:assert/strict');
+const code=fs.readFileSync('Hydro-UI-Beautifier.user.js','utf8');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const dom=new JSDOM('<html data-page="problem_main"><body class="edit-mode"><div class="main"><div class="section"><div data-fragment-id="problem_list"><table><tbody><tr data-pid="P1"><td class="col--name"><a href="/p/P1">第一题</a></td></tr><tr data-pid="P2"><td class="col--name"><a href="/p/P2">第二题</a></td></tr></tbody></table></div></div></div></body></html>',{url:'http://10.3.44.224/problem',runScripts:'outside-only',pretendToBeVisual:true});
+const w=dom.window,d=w.document;try{w.matchMedia=()=>({matches:false,addEventListener(){}});w.ResizeObserver=class{observe(){}unobserve(){}};w.GM_xmlhttpRequest=()=>{};w.eval(code);await wait(900);
+const fragment=d.querySelector('[data-fragment-id="problem_list"]');let mutations=0;const observer=new w.MutationObserver(records=>{mutations+=records.length});observer.observe(fragment,{attributes:true,childList:true,subtree:true,characterData:true});
+await wait(1100);assert.equal(mutations,0,'idle list must not keep mutating');const button=fragment.querySelector('.hb170-add-problem');button.click();await wait(900);mutations=0;await wait(1100);assert.equal(mutations,0,'selection must settle without repeated list writes');
+const row=d.createElement('tr');row.dataset.pid='P3';row.innerHTML='<td class="col--name"><a href="/p/P3">第三题</a></td>';fragment.querySelector('tbody').append(row);await wait(800);assert(row.querySelector('.hb170-add-problem'),'new rows get buttons');assert.equal(button.getAttribute('aria-pressed'),'true');mutations=0;await wait(900);assert.equal(mutations,0,'dynamic update must settle');observer.disconnect();console.log('PASS: idle and post-selection list settles; dynamic rows still mounted');
+}finally{w.close()}})().catch(e=>{console.error(e);process.exit(1)});
