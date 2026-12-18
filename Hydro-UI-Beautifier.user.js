@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.18
+// @version      1.15.19
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.18';
+    const VERSION = '1.15.19';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -2001,7 +2001,8 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
             try {
             const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
             host=el('div','');host.id='hb170-homework-detail';
-            const row=el('div','row hb170-shared-homework-detail'),main=el('div','medium-9 columns');
+            // 不使用 Hydro 的 .row：其 clearfix 伪元素会占据 CSS Grid 的单元格。
+            const row=el('div','hb170-shared-homework-detail'),main=el('div','medium-9 columns');
             const intro=el('div','section visible'),introHead=el('div','section__header');introHead.append(el('h1','section__title',item.title));
             const introBody=el('div','section__body typo richmedia');introBody.append(el('p','hb170-description',item.description || '暂无作业说明。'));intro.append(introHead,introBody);
             const problems=el('div','section visible'),problemHead=el('div','section__header');problemHead.append(el('h1','section__title','题目'));
