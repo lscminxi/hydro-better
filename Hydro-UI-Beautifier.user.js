@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.17
+// @version      1.15.18
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.17';
+    const VERSION = '1.15.18';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -1958,15 +1958,27 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制，请粘贴到 GitHub。';}catch{output.focus();output.select();status.textContent='自动复制不可用，请手动复制选中的源码。';}});
         render();invalidate();return details;
     }
-    let homeworkSection = null;
+    let homeworkSection = null, homeworkDetailState = null;
+    // 站点或 PJAX 删除详情容器时，不能让原列表继续处于隐藏状态。
+    function recoverHomeworkDetail() {
+        const state=homeworkDetailState;
+        if(!state || (state.section.isConnected && state.host.isConnected))return;
+        homeworkDetailState=null;
+        if(state.section.isConnected)state.section.classList.remove('hb170-homework-hidden');
+        if(state.host.isConnected)state.host.remove();
+    }
     function mountHomework() {
         if (!document.documentElement.classList.contains('page--homework_main')) return;
         const form = document.querySelector('form[name="filter-form"]');
         const section = form?.closest('.section');
         const body = section?.querySelector('.section__body');
         if (!section || !body || section === homeworkSection && section.querySelector('#hb170-homework-controls')) return;
+        recoverHomeworkDetail();
+        if(homeworkDetailState && homeworkDetailState.section!==section){
+            const previous=homeworkDetailState;homeworkDetailState=null;
+            previous.section.classList.remove('hb170-homework-hidden');previous.host.remove();
+        }
         homeworkSection = section;
-        document.getElementById('hb170-homework-detail')?.remove();
         const controls = document.createElement('div'); controls.id = 'hb170-homework-controls';
         const label = document.createElement('label'); label.textContent = '分类：';
         const select = document.createElement('select'); select.className = 'inline compact select'; select.setAttribute('aria-label','作业分类');
@@ -1984,10 +1996,11 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         const message = text => { custom.replaceChildren(); const p=document.createElement('p');p.textContent=text;custom.append(p); };
         const openItem = (item) => {
             if(document.getElementById('hb170-homework-detail'))return;
-            // 详情与原列表卡片并列，避免把多个卡片嵌进列表卡片导致额外留白和重叠。
-            section.classList.add('hb170-homework-hidden');
+            // 构造、插入成功后才隐藏列表，任何异常都保留可用的原列表。
+            let host;
+            try {
             const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-            const host=el('div','');host.id='hb170-homework-detail';
+            host=el('div','');host.id='hb170-homework-detail';
             const row=el('div','row hb170-shared-homework-detail'),main=el('div','medium-9 columns');
             const intro=el('div','section'),introHead=el('div','section__header');introHead.append(el('h1','section__title',item.title));
             const introBody=el('div','section__body typo richmedia');introBody.append(el('p','hb170-description',item.description || '暂无作业说明。'));intro.append(introHead,introBody);
@@ -2004,12 +2017,21 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
             table.append(tbody);problemBody.append(table);if(!item.problems.length)problemBody.append(el('p','hb170-shared-empty','暂无题目。'));
             problems.append(problemHead,problemBody);main.append(intro,problems);
             const sideColumn=el('div','medium-3 columns'),side=el('div','section side'),menu=el('ol','menu'),menuItem=el('li','menu__item'),back=el('button','menu__link','返回作业列表');back.type='button';
-            back.addEventListener('click',()=>{host.remove();section.classList.remove('hb170-homework-hidden');custom.querySelector('button')?.focus();});
+            back.addEventListener('click',()=>{homeworkDetailState=null;host.remove();section.classList.remove('hb170-homework-hidden');custom.querySelector('button')?.focus();});
             menuItem.append(back);menu.append(menuItem);
             const info=el('div','section__body typo'),dl=el('dl','large horizontal');dl.append(el('dt','','类型'),el('dd','','共享练习'),el('dt','','题目'),el('dd','',String(item.problems.length)),el('dt','','开始时间'),el('dd','','未设置'),el('dt','','截止时间'),el('dd','','未设置'));
             info.append(dl,el('p','hb170-shared-note','共享练习不是 Hydro 原生作业，不提供领取、提交状态或成绩统计。'));
-            side.append(menu,info);sideColumn.append(side);row.append(main,sideColumn);host.append(row);section.after(host);
-            setCardStyle(intro,'native');setCardStyle(problems,'table');setCardStyle(side,'side');host.scrollIntoView?.({block:'start'});back.focus({preventScroll:true});
+            side.append(menu,info);sideColumn.append(side);row.append(main,sideColumn);host.append(row);
+            setCardStyle(intro,'native');setCardStyle(problems,'table');setCardStyle(side,'side');
+            if(!section.isConnected)throw new Error('作业列表已被页面替换');
+            section.after(host);
+            if(!host.isConnected)throw new Error('作业详情未能挂载');
+            homeworkDetailState={section,host};section.classList.add('hb170-homework-hidden');
+            host.scrollIntoView?.({block:'start'});back.focus({preventScroll:true});
+            } catch(error) {
+                homeworkDetailState=null;host?.remove();section.classList.remove('hb170-homework-hidden');
+                console.warn('[HB] 共享作业详情打开失败',error);toast('作业详情打开失败，已恢复列表；请刷新后重试');
+            }
         };
         let items=[];
         const render = () => {
@@ -2188,6 +2210,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         return node.matches(scanSelector) || !!node.querySelector(scanSelector);
     }
     const observer = new MutationObserver(records => {
+        recoverHomeworkDetail();
         if (queuedScan) return;
         const needed = records.some(r => {
             if (r.target.closest?.(ownUI + ',' + EXCLUDED_SURFACE)) return false;
