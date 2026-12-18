@@ -1,3 +1,14 @@
 {
-  "assignments": []
+  "assignments": [
+    {
+    "title": "构造",
+    "description": "构造",
+    "problems": [
+      {
+        "id": "GZ175001",
+        "title": ""
+      }
+    ]
+  }
+  ]
 }
