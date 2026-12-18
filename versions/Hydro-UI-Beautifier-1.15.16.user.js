@@ -954,6 +954,12 @@ html[data-page="problem_main"] body:not(.edit-mode) .hb170-add-problem{display:n
 #hb170-homework-custom{padding:1em}
 #hb170-homework-custom .homework__item{list-style:none}
 #hb170-homework-custom p{white-space:pre-wrap;overflow-wrap:anywhere}
+#hb170-homework-custom .hb170-shared-homework-detail{margin-top:.5rem}
+#hb170-homework-custom .hb170-shared-homework-detail .section{margin-bottom:1rem}
+#hb170-homework-custom .hb170-shared-homework-detail .hb170-table-wrap{overflow-x:auto}
+#hb170-homework-custom .hb170-shared-homework-detail .hb170-shared-empty{padding:1rem}
+#hb170-homework-custom .hb170-shared-note{color:var(--hb-panel-muted);font-size:.9em;line-height:1.6}
+
 /* 浏览器原生 details/summary：键盘可操作，折叠状态不受重扫影响。 */
 .hb170-fold{--hb-fold-accent:#69b7ff;margin:1rem 0;border:1px solid var(--hb-panel-line);border-inline-start:3px solid var(--hb-fold-accent);border-radius:var(--hb-global-radius);background:var(--hb-global-bg);color:var(--hb-text);overflow:hidden}
 .hb170-fold[data-kind=success]{--hb-fold-accent:#51c98d}
@@ -1963,13 +1969,40 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         const custom = document.createElement('div'); custom.id = 'hb170-homework-custom'; body.after(custom);
         let loaded = false, pending = false;
         const message = text => { custom.replaceChildren(); const p=document.createElement('p');p.textContent=text;custom.append(p); };
+        const generator=section.querySelector('#hb170-homework-draft');
         const openItem = (item) => {
             custom.replaceChildren();
-            const back=document.createElement('button');back.type='button';back.className='button compact';back.textContent='返回作业列表';back.addEventListener('click',render);custom.append(back);
-            const heading=document.createElement('h2');heading.textContent=item.title;custom.append(heading);
-            const description=document.createElement('p');description.textContent=item.description;custom.append(description);
-            const list=document.createElement('ol');list.className='section__list';
-            for(const problem of item.problems){const li=document.createElement('li');li.className='section__list__item';const a=document.createElement('a');a.href='/p/'+encodeURIComponent(problem.id);a.textContent=problem.title || problem.id;li.append(a);list.append(li);}custom.append(list);
+            // 同一列表容器内展示详情，保持原生列表节点和筛选状态；返回时不需要重新加载。
+            body.classList.add('hb170-homework-hidden');controls.classList.add('hb170-homework-hidden');generator?.classList.add('hb170-homework-hidden');
+            const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
+            const row=el('div','row hb170-shared-homework-detail');
+            const main=el('div','medium-9 columns');
+            const intro=el('div','section'),introHead=el('div','section__header'),introTitle=el('h1','section__title','作业介绍');
+            introHead.append(introTitle);const introBody=el('div','section__body typo richmedia');
+            introBody.append(el('h2','',item.title),el('p','',item.description || '暂无作业说明。'));
+            intro.append(introHead,introBody);
+            const problems=el('div','section'),problemHead=el('div','section__header');problemHead.append(el('h1','section__title','题目'));
+            const problemBody=el('div','section__body no-padding hb170-table-wrap');
+            const table=el('table','data-table'),thead=el('thead'),headRow=el('tr');headRow.append(el('th','col--problem','题目'));thead.append(headRow);table.append(thead);
+            const tbody=el('tbody');
+            for(const problem of item.problems){
+                const tr=el('tr'),td=el('td','col--problem col--problem-name'),a=el('a','');a.href='/p/'+encodeURIComponent(problem.id);
+                const id=el('b','',problem.id);a.append(id);if(problem.title && problem.title!==problem.id)a.append(document.createTextNode('  '+problem.title));
+                td.append(a);tr.append(td);tbody.append(tr);
+            }
+            table.append(tbody);problemBody.append(table);if(!item.problems.length)problemBody.append(el('p','hb170-shared-empty','暂无题目。'));
+            problems.append(problemHead,problemBody);main.append(intro,problems);
+            const sideColumn=el('div','medium-3 columns'),side=el('div','section side'),sideHeader=el('div','section__header');sideHeader.append(el('h1','section__title',item.title));
+            const menu=el('ol','menu'),menuItem=el('li','menu__item'),back=el('button','menu__link','返回作业列表');back.type='button';
+            back.addEventListener('click',()=>{
+                controls.classList.remove('hb170-homework-hidden');generator?.classList.remove('hb170-homework-hidden');body.classList.toggle('hb170-homework-hidden',select.value==='mine');render();custom.querySelector('button')?.focus();
+            });
+            menuItem.append(back);menu.append(menuItem);
+            const info=el('div','section__body typo'),dl=el('dl','large horizontal');dl.append(el('dt','','类型'),el('dd','','共享练习'),el('dt','','题目'),el('dd','',String(item.problems.length)));
+            info.append(dl,el('p','hb170-shared-note','此清单并非 Hydro 原生作业，不提供领取、提交状态或成绩统计。'));
+            side.append(sideHeader,menu,info);sideColumn.append(side);row.append(main,sideColumn);custom.append(row);
+            // 立即继承用户选择的玻璃卡片样式；后续正常设置重扫仍可更新。
+            setCardStyle(intro,'native');setCardStyle(problems,'table');setCardStyle(side,'side');
         };
         let items=[];
         const render = () => {
