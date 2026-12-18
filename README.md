@@ -3,7 +3,7 @@
 一个 Hydro 站点的篡改猴（Tampermonkey / Violentmonkey / Userscripts）美化脚本。
 
 - 站点：`https://zsoj.gbfish.cn/`、`http://zsoj-minxi.cc.cd/`、内网镜像 `http://10.3.44.224/`（含带端口的写法，如 `http://10.3.44.224:8080/`），以及脚本头部 `@match` 里的其它 Hydro 站点
-- 当前版本：**v1.15.17**
+- 当前版本：**v1.15.18**
 - 脚本文件：`Hydro-UI-Beautifier.user.js`
 - 历史版本：`versions/Hydro-UI-Beautifier-<版本号>.user.js`
 
@@ -28,6 +28,12 @@ https://cdn.jsdelivr.net/gh/lscminxi/hydro-better@main/Hydro-UI-Beautifier.user.
 - 或者直接打开上面的地址，脚本管理器会自动弹出安装页。
 
 首次本地安装的话，打开 `Hydro-UI-Beautifier.user.js` 把内容复制进「新建脚本」也可以，但那样脚本管理器不认识更新源，只能依赖脚本内置的更新检测（见下）。
+
+## v1.15.18 更新内容
+
+- 修复共享作业详情动态卡片缺少 Hydro `visible` 标记，桌面端被站点样式设为透明的问题；只标记脚本新建的卡片，不改变壁纸层级和原生卡片动画。
+- 详情成功挂载后才隐藏列表，打开异常或容器被页面移除时自动恢复列表，避免停留在空白页。
+- 保留 Hydro 风格排版、共享清单和原有导航；若详情无法打开会显示提示，可刷新重试。
 
 ## v1.15.17 更新内容
 
