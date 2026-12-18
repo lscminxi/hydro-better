@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.15
+// @version      1.15.16
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.15';
+    const VERSION = '1.15.16';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -949,6 +949,7 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
 #hb170-homework-draft>.hb170-draft-actions .hb170-generate{background:var(--hb-accent)!important;color:var(--hb-panel-control-text,#fff)!important;border-color:transparent!important}
 #hb170-homework-draft textarea[hidden],#hb170-homework-draft button[hidden],#hb170-homework-custom[hidden],.hb170-homework-hidden{display:none!important}
 .hb170-add-problem{margin-inline-start:.5em;white-space:nowrap}
+html[data-page="problem_main"] body:not(.edit-mode) .hb170-add-problem{display:none!important}
 .hb170-add-problem[aria-pressed="true"]{border-color:var(--hb-accent)!important}
 #hb170-homework-custom{padding:1em}
 #hb170-homework-custom .homework__item{list-style:none}
@@ -1876,16 +1877,21 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     function makeHomeworkGenerator() {
         const details=document.createElement('details');details.id='hb170-homework-draft';
         const summary=document.createElement('summary');summary.textContent='生成共享练习源码';details.append(summary);
-        const hint=document.createElement('p');hint.textContent='输入题号添加，也可以在题库点击“加入草稿”。生成的是单个 JSON 作业对象，请复制并粘贴到 GitHub 的 assignments 数组中；提交并合并后才会公开显示。';details.append(hint);
+        const hint=document.createElement('p');hint.textContent='输入题号添加，也可以在题库编辑模式点击“加入草稿”。生成的是单个 JSON 作业对象，请复制并粘贴到 GitHub 的 assignments 数组中；提交并合并后才会公开显示。';details.append(hint);
         const guideBox=document.createElement('details');guideBox.className='hb170-homework-guide';
         const guideTitle=document.createElement('summary');guideTitle.textContent='作业生成与 GitHub 提交步骤';guideBox.append(guideTitle);
         for(const step of [
-            '1. 填写作业名称和说明，输入题号并点击“添加题目”（也可以在题库加入草稿）。',
-            '2. 点击“生成源码”并复制；生成的是一个作业对象，不是整个文件。',
+            '1. 填写作业名称和说明，输入题号并点击“添加题目”（也可以在题库进入编辑模式加入草稿）。',
+            '2. 填写名称并添加题目后，当前源码会自动显示，可一键复制；生成的是一个作业对象，不是整个文件。',
             '3. 登录 GitHub，点击页面上的“新建共享练习（GitHub）”，在 assignments 数组中粘贴对象；保留已有内容，多个对象之间用英文逗号分隔，最后一个后面不要加逗号。',
             '4. 点击 Commit changes… 提交。有仓库写权限可直接提交 main 或合并 PR；无写权限需按提示 fork 并创建 PR，等待维护者合并到 main。',
             '5. 合并后刷新作业页，在“所有”或“我创建（共享）”查看。清单公开，不是原生作业；请勿提交私人信息。'
         ]){const p=document.createElement('p');p.textContent=step;guideBox.append(p);}
+        const exampleLabel=document.createElement('p');exampleLabel.textContent='可复制的作业对象示例（替换为自己的内容）：';guideBox.append(exampleLabel);
+        const example=document.createElement('textarea');example.readOnly=true;example.setAttribute('aria-label','作业对象示例源码');example.value=JSON.stringify({title:'示例作业',description:'完成以下题目',problems:[{id:'P1000',title:''}]},null,2);guideBox.append(example);
+        const copyExample=document.createElement('button');copyExample.type='button';copyExample.className='button compact';copyExample.textContent='复制示例源码';guideBox.append(copyExample);
+        const exampleStatus=document.createElement('p');exampleStatus.setAttribute('aria-live','polite');guideBox.append(exampleStatus);
+        copyExample.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(example.value);exampleStatus.textContent='示例已复制，请替换为自己的作业内容。';}catch{example.focus();example.select();exampleStatus.textContent='自动复制不可用，请手动复制选中的示例。';}});
         const fullGuide=document.createElement('a');fullGuide.href='https://github.com/'+HOMEWORK_REPO+'/blob/main/homework/README.md';fullGuide.target='_blank';fullGuide.rel='noopener noreferrer';fullGuide.textContent='查看详细教程和 JSON 示例';guideBox.append(fullGuide);details.append(guideBox);
         const draft=readHomeworkDraft();
         function field(labelText,tag,value,max){const label=document.createElement('label');label.textContent=labelText;const input=document.createElement(tag);input.value=value;input.maxLength=max;label.append(input);details.append(label);return input;}
@@ -1903,7 +1909,10 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         const status=document.createElement('p');status.setAttribute('aria-live','polite');
         const actions=document.createElement('div');actions.className='hb170-draft-actions';actions.append(generate,copy,clear);details.append(actions,output,status);
         function saveFields(){const data=readHomeworkDraft();data.title=title.value;data.description=description.value;return writeHomeworkDraft(data);}
-        function invalidate(){output.hidden=true;copy.hidden=true;output.value='';status.textContent='';}
+        function invalidate(){
+            const d=readHomeworkDraft(),ready=!!d.title.trim() && d.problems.length>0;
+            output.value=ready?JSON.stringify(d,null,2):'';output.hidden=!ready;copy.hidden=!ready;status.textContent='';
+        }
         title.addEventListener('input',()=>{saveFields();invalidate();});description.addEventListener('input',()=>{saveFields();invalidate();});
         function render(){
             const data=readHomeworkDraft();count.textContent=`已选 ${data.problems.length}/100 题`;list.replaceChildren();
@@ -1922,9 +1931,9 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         idInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addManual();}});
         details.addEventListener('toggle',e=>{if(e.target===details && details.open){invalidate();render();}});
         clear.addEventListener('click',()=>{if(!confirm('确定清空草稿中的所有题目？'))return;const d=readHomeworkDraft();d.problems=[];if(writeHomeworkDraft(d)){invalidate();render();}});
-        generate.addEventListener('click',()=>{if(!saveFields())return;const d=readHomeworkDraft();if(!d.title.trim()){status.textContent='请填写作业名称。';return;}if(!d.problems.length){status.textContent='请先在题库添加题目。';return;}output.value=JSON.stringify(d,null,2);output.hidden=false;copy.hidden=false;status.textContent='已生成单个作业对象；请复制后粘贴到 assignments 数组中。';});
+        generate.addEventListener('click',()=>{if(!saveFields())return;const d=readHomeworkDraft();if(!d.title.trim()){status.textContent='请填写作业名称。';return;}if(!d.problems.length){status.textContent='请先输入题号添加题目，或在题库编辑模式添加。';return;}output.value=JSON.stringify(d,null,2);output.hidden=false;copy.hidden=false;status.textContent='已生成单个作业对象；请复制后粘贴到 assignments 数组中。';});
         copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);status.textContent='已复制，请粘贴到 GitHub。';}catch{output.focus();output.select();status.textContent='自动复制不可用，请手动复制选中的源码。';}});
-        render();return details;
+        render();invalidate();return details;
     }
     let homeworkSection = null;
     function mountHomework() {
