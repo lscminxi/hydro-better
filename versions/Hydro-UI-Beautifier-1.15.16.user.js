@@ -1855,8 +1855,13 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         }
         const refresh=()=>{
             const ids=new Set(readHomeworkDraft().problems.map(p=>p.id));
-            bar.querySelector('.hb170-draft-count').textContent=`练习草稿已选 ${ids.size}/100 题`;
-            for(const b of document.querySelectorAll('.hb170-add-problem')){const selected=ids.has(b.dataset.id);b.textContent=selected?'移出草稿':'加入草稿';b.setAttribute('aria-pressed',String(selected));}
+            const counter=bar.querySelector('.hb170-draft-count'), countText=`练习草稿已选 ${ids.size}/100 题`;
+            if(counter.textContent!==countText)counter.textContent=countText;
+            for(const b of fragment.querySelectorAll('.hb170-add-problem')){
+                const selected=ids.has(b.dataset.id), text=selected?'移出草稿':'加入草稿', pressed=String(selected);
+                if(b.textContent!==text)b.textContent=text;
+                if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed);
+            }
         };
         for(const row of fragment.querySelectorAll('tbody tr[data-pid]')){
             const cell=row.querySelector('.col--name');if(!cell || cell.querySelector('.hb170-add-problem'))continue;
@@ -2137,7 +2142,11 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         if (queuedScan) return;
         const needed = records.some(r => {
             if (r.target.closest?.(ownUI + ',' + EXCLUDED_SURFACE)) return false;
-            if (r.target.closest?.('[data-fragment-id=problem_list]') && (r.addedNodes.length || r.removedNodes.length)) return true;
+            // 只响应站点对题目行的结构更新，不把自己添加/更新按钮当成新列表，避免自激重扫。
+            if (r.target.closest?.('[data-fragment-id=problem_list]')) {
+                const nodes=[...r.addedNodes,...r.removedNodes].filter(node=>node.nodeType===1 && !node.matches(ownUI) && !node.closest(ownUI));
+                if (nodes.some(node=>node.matches('tr[data-pid],tbody,table,.col--name') || node.querySelector('tr[data-pid],tbody,table,.col--name')) || (r.target.closest?.('tr[data-pid] .col--name') && nodes.length)) return true;
+            }
             for (const node of r.addedNodes) if (relevantNode(node)) return true;
             for (const node of r.removedNodes) if (relevantNode(node)) return true;
             return false;
