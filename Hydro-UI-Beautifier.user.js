@@ -2002,9 +2002,9 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
             const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
             host=el('div','');host.id='hb170-homework-detail';
             const row=el('div','row hb170-shared-homework-detail'),main=el('div','medium-9 columns');
-            const intro=el('div','section'),introHead=el('div','section__header');introHead.append(el('h1','section__title',item.title));
+            const intro=el('div','section visible'),introHead=el('div','section__header');introHead.append(el('h1','section__title',item.title));
             const introBody=el('div','section__body typo richmedia');introBody.append(el('p','hb170-description',item.description || '暂无作业说明。'));intro.append(introHead,introBody);
-            const problems=el('div','section'),problemHead=el('div','section__header');problemHead.append(el('h1','section__title','题目'));
+            const problems=el('div','section visible'),problemHead=el('div','section__header');problemHead.append(el('h1','section__title','题目'));
             const problemBody=el('div','section__body no-padding hb170-table-wrap');
             const table=el('table','data-table'),thead=el('thead'),headRow=el('tr');
             headRow.append(el('th','col--status record-status--border','状态'),el('th','col--problem','题目'),el('th','col--submit-at','最后递交于'));thead.append(headRow);table.append(thead);
@@ -2016,7 +2016,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
             }
             table.append(tbody);problemBody.append(table);if(!item.problems.length)problemBody.append(el('p','hb170-shared-empty','暂无题目。'));
             problems.append(problemHead,problemBody);main.append(intro,problems);
-            const sideColumn=el('div','medium-3 columns'),side=el('div','section side'),menu=el('ol','menu'),menuItem=el('li','menu__item'),back=el('button','menu__link','返回作业列表');back.type='button';
+            const sideColumn=el('div','medium-3 columns'),side=el('div','section side visible'),menu=el('ol','menu'),menuItem=el('li','menu__item'),back=el('button','menu__link','返回作业列表');back.type='button';
             back.addEventListener('click',()=>{homeworkDetailState=null;host.remove();section.classList.remove('hb170-homework-hidden');custom.querySelector('button')?.focus();});
             menuItem.append(back);menu.append(menuItem);
             const info=el('div','section__body typo'),dl=el('dl','large horizontal');dl.append(el('dt','','类型'),el('dd','','共享练习'),el('dt','','题目'),el('dd','',String(item.problems.length)),el('dt','','开始时间'),el('dd','','未设置'),el('dt','','截止时间'),el('dd','','未设置'));
