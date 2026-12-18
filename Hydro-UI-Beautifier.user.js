@@ -930,6 +930,8 @@ body .main .code-toolbar>.toolbar>.toolbar-item::before,body .main .code-toolbar
 }
 #hb170-homework-draft :is(button,input,textarea):focus-visible,#hb170-homework-controls :is(a,select):focus-visible,.hb170-add-problem:focus-visible{outline:2px solid var(--hb-accent);outline-offset:2px}
 #hb170-homework-draft{box-sizing:border-box;margin:.25rem 1rem 1rem;padding:1rem;border:1px solid var(--hb-global-border);border-radius:var(--hb-global-radius,16px);background:var(--hb-global-bg,rgba(29,32,45,.2));-webkit-backdrop-filter:blur(var(--hb-global-blur,0px));backdrop-filter:blur(var(--hb-global-blur,0px));color:var(--hb-text);overflow-wrap:anywhere}
+/* 生成器在原作业卡片内部：继承外层毛玻璃，避免同一区域重复模糊和动画壁纸多次合成。 */
+body .main .hb170-card #hb170-homework-draft{-webkit-backdrop-filter:none;backdrop-filter:none}
 #hb170-homework-draft .hb170-homework-guide{margin:.75rem 0;padding:.75rem;border:1px solid var(--hb-global-border);border-radius:var(--hb-global-radius,16px);background:var(--hb-panel-fill,rgba(255,255,255,.06))}
 #hb170-homework-draft .hb170-homework-guide summary{cursor:pointer;font-weight:650}
 #hb170-homework-draft .hb170-homework-guide p{margin:.55rem 0;line-height:1.6}
@@ -1062,10 +1064,11 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
     const counts = {academic:0,table:0,side:0,native:0};
     const EXCLUDED_SURFACE = '#hb170-panel,.scratchpad-container,.monaco-editor,.CodeMirror,.cm-editor,[contenteditable="true"]';
     function setCardStyle(el, group) {
-        for (const g of GROUPS) el.classList.toggle('hb170-'+g, g === group);
-        el.classList.add('hb170-card');
-        el.classList.toggle('hb170-follow', !!settings[group+'FollowGlobal']);
-        el.classList.toggle('hb170-no-border', !settings.border);
+        const setClass=(name,wanted)=>{if(el.classList.contains(name)!==wanted)el.classList.toggle(name,wanted);};
+        for (const g of GROUPS) setClass('hb170-'+g, g === group);
+        setClass('hb170-card',true);
+        setClass('hb170-follow',!!settings[group+'FollowGlobal']);
+        setClass('hb170-no-border',!settings.border);
     }
     function tableParts(table) {
         const section = table.closest('.section');
@@ -1120,7 +1123,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         }
         for (const el of tableScrolls) if (!nextScrolls.has(el)) el.classList.remove('hb170-table-wrap');
         tableScrolls.clear();
-        for (const el of nextScrolls) { el.classList.add('hb170-table-wrap'); tableScrolls.add(el); }
+        for (const el of nextScrolls) { if(!el.classList.contains('hb170-table-wrap'))el.classList.add('hb170-table-wrap'); tableScrolls.add(el); }
         for (const el of recognized.keys()) if (!next.has(el)) el.classList.remove('hb170-card','hb170-follow','hb170-no-border',...GROUPS.map(g=>'hb170-'+g));
         recognized.clear();
         for (const [el,g] of next) { setCardStyle(el,g); recognized.set(el,g); counts[g]++; }
@@ -1224,7 +1227,8 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
             if (!pre.querySelector('code') && !pre.textContent.trim()) continue;
             pre.classList.add('hb170-code');
         }
-        document.documentElement.style.setProperty('--hb170-code-font-scale', settings.codeFontScale/100);
+        const codeScale=String(settings.codeFontScale/100);
+        if(document.documentElement.style.getPropertyValue('--hb170-code-font-scale').trim()!==codeScale)document.documentElement.style.setProperty('--hb170-code-font-scale',codeScale);
     }
     function unmarkCodeBlocks() {
         for (const pre of $$('pre.hb170-code')) pre.classList.remove('hb170-code');
@@ -1425,7 +1429,7 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
         };
         for (const g of GROUPS) { const v = groupValues(g); vars[`--hb-${g}-bg`] = `rgba(${darkRGB},${v.opacity/100})`; vars[`--hb-${g}-blur`] = v.blur+'px'; vars[`--hb-${g}-radius`] = v.radius+'px'; }
         expectedRootVars = vars;
-        Object.entries(vars).forEach(([k,v]) => root.style.setProperty(k,v));
+        Object.entries(vars).forEach(([k,v]) => {if(root.style.getPropertyValue(k).trim()!==String(v))root.style.setProperty(k,v);});
         root.classList.toggle('hb170-bg-active', settings.enabled && settings.transparent);
         expectedBodyClasses = {'bg-active':settings.enabled && settings.transparent,'transparent':settings.enabled && settings.transparent,'layout':settings.layoutEnabled,'compact':settings.compact,'striped':settings.striped,'shadow':settings.shadow,'border-off':!settings.border,'media-frames':settings.mediaFrames,'light':!settings.dark,'code-style':settings.codeStyle,'code-wrap':settings.codeStyle && settings.codeWrap};
         for (const [cls,val] of Object.entries(expectedBodyClasses)) body.classList.toggle('hb170-'+cls,!!val);
@@ -2027,8 +2031,10 @@ ${color('background','纯色背景')}${color('gradientA','渐变颜色 A')}${col
                 if(repo.full_name?.toLowerCase()!==HOMEWORK_REPO || repo.owner?.login?.toLowerCase()!=='lscminxi')throw new Error('仓库所有者验证失败');
                 const result=JSON.parse(await remoteText(HOMEWORK_API+'/contents/homework/assignments.json?ref=main'));
                 if(result.path!=='homework/assignments.json' || result.encoding!=='base64' || typeof result.content!=='string')throw new Error('文件格式错误');
-                const bytes=Uint8Array.from(atob(result.content.replace(/\s/g,'')),c=>c.charCodeAt(0));
-                if(bytes.length>500000)throw new Error('文件过大');
+                const encoded=result.content.replace(/\s/g,'');
+                if(encoded.length>4*Math.ceil(500000/3))throw new Error('文件过大');
+                const raw=atob(encoded);if(raw.length>500000)throw new Error('文件过大');
+                const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
                 const data=JSON.parse(new TextDecoder().decode(bytes));
                 if(!Array.isArray(data.assignments) || data.assignments.length>100)throw new Error('清单格式错误');
                 items=data.assignments.map(item=>{
