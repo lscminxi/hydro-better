@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hydro UI Beautifier
 // @namespace    https://zsoj.gbfish.cn/
-// @version      1.15.19
+// @version      1.15.20
 // @description  Hydro 全站美化
 // @author       lrbkdgw
 // @match        https://zsoj.gbfish.cn/*
@@ -36,7 +36,7 @@
 
     // v1.11.0：移除「打开 10.3.44.224 自动打开云原神、打开云原神自动跳回内网」的联动逻辑。
     // 现在脚本只负责美化，不会自动打开任何标签页。
-    const VERSION = '1.15.19';
+    const VERSION = '1.15.20';
     // 自动更新：源仓库固定指向本脚本的 GitHub 仓库，raw 地址即 @downloadURL。
     const UPDATE = {
         repo: 'lscminxi/hydro-better',
@@ -853,8 +853,9 @@ body.hb170-scratchpad-active .quick-input-widget .monaco-list-row:is(:hover,.foc
 body.hb170-scratchpad-active .quick-input-widget :is(.monaco-icon-label,.monaco-highlighted-label,.label-name,.quick-input-titlebar){color:inherit!important}
 body.hb170-scratchpad-active .quick-input-widget :is(.label-description,.quick-input-description,.quick-input-list-separator){color:var(--hb-panel-muted)!important}
 body.hb170-scratchpad-active .quick-input-widget .monaco-highlighted-label .highlight{color:var(--hb-accent)!important}
-/* 透明编辑器会透出初始化时遗留的 loader。仅在可输入的 Monaco DOM 已挂载后隐藏。 */
-body.hb170-scratchpad-active .ScratchpadMonacoEditor:has(>.monaco-editor .view-lines):has(>.monaco-editor .inputarea)>.loader-container{display:none!important}
+/* 透明编辑器会透出遗留的 loader。只在同一个 Monaco 已出现输入节点或已绘制行后隐藏其占位层；保留真正初始化中的提示。 */
+body.hb170-scratchpad-active .ScratchpadMonacoEditor:has(>.monaco-editor .view-lines):has(>.monaco-editor :is(.inputarea,.native-edit-context))>.loader-container,
+body.hb170-scratchpad-active .ScratchpadMonacoEditor:has(>.monaco-editor .view-lines>.view-line)>.loader-container{display:none!important}
 /* 自测输出是 contenteditable pre，不是 textarea，也不是题面代码块。 */
 body.hb170-scratchpad-active .scratchpad-container .scratchpad__data-input{
   box-sizing:border-box!important;min-height:0;min-width:0;color:var(--hb170-sp-ink)!important
@@ -970,6 +971,20 @@ html[data-page="problem_main"] body:not(.edit-mode) .hb170-add-problem{display:n
 #hb170-homework-detail .menu__link{cursor:pointer}
 @media(max-width:700px){#hb170-homework-detail .hb170-shared-homework-detail{grid-template-columns:minmax(0,1fr)}}
 
+/* 小队卡片嵌在原生 section 中：继承卡片参数，不叠加第二层模糊。 */
+html[data-page="contest_team"] .main .team-card{
+  box-sizing:border-box!important;border:var(--hb170-border-width,1px) solid var(--hb-global-border)!important;
+  border-radius:var(--hb170-radius,var(--hb-global-radius,16px))!important;
+  background:var(--hb170-bg,var(--hb-global-bg,rgba(29,32,45,.2)))!important;
+  color:var(--hb-text,#f0f0f5)!important;box-shadow:none!important;background-clip:padding-box!important
+}
+html[data-page="contest_team"] .main .team-card :is(.team-card__header,.team-card__title,.team-card__meta,.team-card__section,.team-card__row,.team-card__actions,.team-card__rename){background:transparent!important;border-color:var(--hb-global-border)!important;color:inherit}
+html[data-page="contest_team"] .main .team-card :is(h3,.team-card__count,.team-card__label){color:var(--hb-text,#f0f0f5)!important}
+html[data-page="contest_team"] .main .team-card .supplementary{color:var(--hb-panel-muted,#b5bacb)!important}
+html[data-page="contest_team"] .main .team-card input.textbox{box-sizing:border-box;max-width:100%;background:var(--hb-panel-fill,#ffffff12)!important;color:var(--hb-text,#f0f0f5)!important;border:1px solid var(--hb-global-border)!important;border-radius:clamp(0px,var(--hb170-radius,var(--hb-global-radius,16px)),10px)!important}
+html[data-page="contest_team"] .main .team-card button.button:not(.primary){background:var(--hb-panel-fill,#ffffff12)!important;color:var(--hb-text,#f0f0f5)!important;border:1px solid var(--hb-global-border)!important;border-radius:clamp(0px,var(--hb170-radius,var(--hb-global-radius,16px)),10px)!important}
+html[data-page="contest_team"] .main .team-card button.button.primary{background:var(--hb-accent)!important;color:var(--hb-panel-control-text,#fff)!important;border-radius:clamp(0px,var(--hb170-radius,var(--hb-global-radius,16px)),10px)!important}
+html[data-page="contest_team"] .main .team-card :is(button,input):focus-visible{outline:2px solid var(--hb-accent)!important;outline-offset:2px}
 /* 浏览器原生 details/summary：键盘可操作，折叠状态不受重扫影响。 */
 .hb170-fold{--hb-fold-accent:#69b7ff;margin:1rem 0;border:1px solid var(--hb-panel-line);border-inline-start:3px solid var(--hb-fold-accent);border-radius:var(--hb-global-radius);background:var(--hb-global-bg);color:var(--hb-text);overflow:hidden}
 .hb170-fold[data-kind=success]{--hb-fold-accent:#51c98d}
